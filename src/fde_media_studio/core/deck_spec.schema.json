@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FDE Media Studio Unified Deck & Slide-Video Specification",
+  "type": "object",
+  "required": ["meta", "slides"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["title", "purpose"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "client": { "type": "string" },
+        "purpose": { "type": "string", "enum": ["solution", "alignment", "capability", "promo"] },
+        "audience": { "type": "string", "enum": ["enterprise_industrial", "national_lab_academic", "general"], "default": "enterprise_industrial" },
+        "theme": { "type": "string", "minLength": 1, "default": "cobalt_tech" },
+        "logo_path": { "type": "string" },
+        "copyright": { "type": "string" },
+        "start_page_number": { "type": "integer", "minimum": 1, "default": 1 },
+        "show_page_number": { "type": "boolean", "default": true },
+        "voice": { "type": "string", "description": "Optional TTS voice for ppt-video mode (e.g. zh-CN-YunxiNeural)" }
+      }
+    },
+    "slides": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "layout", "title", "data"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-zA-Z0-9_-]+$" },
+          "layout": {
+            "type": "string",
+            "enum": [
+              "L01_COVER",
+              "L02_PROCESS_SPOTLIGHT",
+              "L03_HUB_AND_UI",
+              "L04_THREE_COL_SCIENCE",
+              "L05_LAYERED_CLOSED_LOOP",
+              "L06_CARD_MATRIX",
+              "L07_CASE_STUDY",
+              "L08_ROADMAP_DELIVERABLES",
+              "L09_NATIVE_TABLE",
+              "L10_TWO_COL_COMPARE"
+            ]
+          },
+          "title": { "type": "string", "minLength": 1 },
+          "lead": { "type": "string" },
+          "takeaway": { "type": "string" },
+          "narration": { "type": "string", "description": "Optional spoken script for ppt-video 4K narrated presentation mode" },
+          "duration_sec": { "type": "number", "minimum": 2.0, "description": "Optional slide duration in seconds for ppt-video mode" },
+          "page_number": { "type": "integer", "minimum": 1 },
+          "theme_override": { "type": "string" },
+          "data": { "type": "object" }
+        }
+      }
+    }
+  }
+}

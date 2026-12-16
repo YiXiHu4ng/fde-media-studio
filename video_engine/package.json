@@ -1,0 +1,38 @@
+{
+  "name": "cinema-promo-studio",
+  "version": "1.0.0",
+  "description": "跨平台（macOS Apple Silicon / Intel + Windows）确定性 4K 宣传片自动化制作引擎与 CLI 工作流（WebGL2 + Swiss Canvas2D + Edge TTS + 自动化 QA 门禁 + 低内存分段渲染）",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "cinema-promo-studio": "./bin/studio-cli.mjs",
+    "cps": "./bin/studio-cli.mjs"
+  },
+  "scripts": {
+    "doctor": "node ./bin/studio-cli.mjs doctor",
+    "test": "node --test ./tests/math-motion.test.mjs ./tests/pronunciation.test.mjs ./tests/platform-ffmpeg.test.mjs ./tests/pdf-extract.test.mjs ./tests/qa-canvas-audit.test.mjs",
+    "test:e2e": "node ./tests/cli-e2e.test.mjs",
+    "install-skill": "node ./scripts/install-skill.mjs"
+  },
+  "dependencies": {
+    "@ffmpeg-installer/ffmpeg": "^1.1.0",
+    "@ffprobe-installer/ffprobe": "^2.1.2",
+    "https-proxy-agent": "^7.0.6",
+    "msedge-tts": "^2.1.1",
+    "pdfjs-dist": "^4.10.38",
+    "playwright-core": "^1.50.0"
+  },
+  "keywords": [
+    "4k-video",
+    "webgl2",
+    "playwright",
+    "ffmpeg",
+    "edge-tts",
+    "agent-skill",
+    "macos",
+    "windows"
+  ]
+}

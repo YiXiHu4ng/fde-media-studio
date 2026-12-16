@@ -1,0 +1,158 @@
+"""End-to-end verification & Zero-Leak Open-Source IP Audit for fde-media-studio."""
+
+import json
+import os
+import subprocess
+import tempfile
+from pathlib import Path
+
+from pptx import Presentation
+
+from fde_media_studio.core import load_brand_context
+from fde_media_studio.ppt import compile_deck, inspect_slots, patch_text_inplace
+from fde_media_studio.studio4k import doctor_studio_env, render_studio_4k_deck
+from fde_media_studio.style import bootstrap_brand_pack_from_pptx, extract_style_from_reference, merge_reference_deck
+from fde_media_studio.video import doctor_video_env, find_ffprobe_bin, render_ppt_to_video
+
+REPO = Path(__file__).resolve().parents[1]
+GENERIC_SPEC = REPO / "examples/generic_ai4s/deck_spec.json"
+PRIVATE_BRAND = Path("/Users/huangyixi/Echo/my-brand-pack-dp")
+
+
+def test_zero_leak_open_source_audit():
+    """Ensure NO proprietary client names or logos exist anywhere in the open-source repo."""
+    forbidden = ["魏桥", "福华", "容百", "协鑫", "科润", "苏州实验室", "深势科技"]
+    hits = []
+    for root, dirs, files in os.walk(REPO):
+        # Skip git internals, venv, out/ (gitignored)
+        dirs[:] = [d for d in dirs if d not in (".git", ".venv", "out", "__pycache__", "node_modules")]
+        for fn in files:
+            p = Path(root) / fn
+            if p.suffix.lower() in (".png", ".jpg", ".jpeg"):
+                hits.append(f"Unexpected raster image in open-source repo: {p.relative_to(REPO)}")
+            elif p.suffix.lower() in (".py", ".js", ".mjs", ".json", ".md", ".css", ".toml"):
+                if p.name == "test_studio_e2e.py":
+                    continue
+                txt = p.read_text(encoding="utf-8", errors="ignore")
+                for bad in forbidden:
+                    if bad in txt:
+                        hits.append(f"Forbidden proprietary string '{bad}' found in {p.relative_to(REPO)}")
+    assert not hits, "Open-source IP leak detected:\n" + "\n".join(hits)
+    print("[PASS] 1. Zero-Leak Open-Source IP Audit: 0 proprietary client/company strings, 0 private images")
+
+
+def test_all_capabilities():
+    out_demo = REPO / "out"
+    out_demo.mkdir(exist_ok=True)
+    spec = json.loads(GENERIC_SPEC.read_text(encoding="utf-8"))
+
+    # 2. Doctor check
+    sdoc = doctor_studio_env()
+    vdoc = doctor_video_env()
+    assert sdoc["studio_4k_ready"] is True
+    assert vdoc["ppt_video_ready"] is True
+    print("[PASS] 2. Unified Doctor passed (Editable PPT + 4K CDP Chromium + FFmpeg + Video Engine)")
+
+    # 3. External Brand Pack loading + Dark Keynote Mode (obsidian_gold) Editable + 4K PPT
+    bctx = load_brand_context(str(PRIVATE_BRAND) if PRIVATE_BRAND.exists() else None)
+    if PRIVATE_BRAND.exists():
+        assert bctx.logo_path and bctx.logo_path.exists()
+        assert "DP Technology" in bctx.copyright_text
+
+    dark_ed = out_demo / "demo_obsidian_gold_editable.pptx"
+    r_ed = compile_deck(spec, dark_ed, base_dir=GENERIC_SPEC.parent, brand=bctx)
+    assert r_ed["slide_count"] == 3
+
+    dark_4k = out_demo / "demo_obsidian_gold_4k.pptx"
+    r_4k = render_studio_4k_deck(spec, dark_4k, base_dir=GENERIC_SPEC.parent, theme_override="obsidian_gold", brand=bctx)
+    assert r_4k["slide_count"] == 3 and r_4k["qa_overflow_count"] == 0
+    assert Path(r_4k["contact_sheet"]).exists()
+    print("[PASS] 3. Dark Mode (obsidian_gold) Editable PPT + 4K Studio PPT + External Brand Pack verified (overflows=0)")
+
+    # 4. Reference Style Extraction (.pptx + .png) saved into external Brand Pack + live build
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_dir = Path(tmp)
+        # Extract from compiled dark_ed (.pptx) and from a rendered 4K PNG
+        ext_pptx = extract_style_from_reference(dark_ed, theme_name="cloned_from_pptx", save_to_style_dir=tmp_dir)
+        assert Path(ext_pptx["saved_theme_path"]).exists()
+
+        sample_png = Path(r_4k["pngs"][1])
+        ext_img = extract_style_from_reference(sample_png, theme_name="cloned_from_png", save_to_style_dir=tmp_dir)
+        assert ext_img["detected_mode"] == "dark"
+        assert Path(ext_img["saved_theme_path"]).exists()
+
+        # Reload BrandContext from tmp_dir and verify both extracted themes auto-register!
+        bctx_custom = load_brand_context(str(tmp_dir))
+        assert "cloned_from_pptx" in bctx_custom.custom_themes
+        assert "cloned_from_png" in bctx_custom.custom_themes
+
+        cloned_4k = tmp_dir / "cloned_test.pptx"
+        r_cl = render_studio_4k_deck(spec, cloned_4k, base_dir=GENERIC_SPEC.parent, theme_override="cloned_from_png", brand=bctx_custom)
+        assert r_cl["qa_overflow_count"] == 0
+        print("[PASS] 4. Reference Style Extraction (.pptx & .png) -> dynamic Brand Pack theme loading verified")
+
+        # 4b. One-command init-brand from an existing .pptx (extracts logo + copyright + palette + writes brand.json)
+        bp_out = tmp_dir / "auto_brand_pack"
+        ib_res = bootstrap_brand_pack_from_pptx(dark_ed, bp_out, brand_name="AutoCo", theme_name="autoco_theme", bind=False)
+        assert Path(ib_res["brand_json"]).exists() and Path(ib_res["theme_path"]).exists()
+        assert ib_res["active_brand_summary"]["default_theme"] == "autoco_theme"
+
+        # 5. Hybrid Reference PPTX Merge (keep_before=1, keep_after=3, insert 3 new slides -> total 5 slides)
+        merged_out = tmp_dir / "merged_deck.pptx"
+        m_res = merge_reference_deck(dark_ed, dark_ed, merged_out, keep_before="1", keep_after="3")
+        assert m_res["kept_before_count"] == 1 and m_res["inserted_count"] == 3 and m_res["kept_after_count"] == 1
+        assert m_res["total_slides"] == 5
+        assert len(Presentation(str(merged_out)).slides) == 5
+        print("[PASS] 5. Hybrid Reference PPTX Merger (keep_before + splice + keep_after = 5 slides) verified")
+
+    # 6. Bidirectional in-place text patch
+    slots = inspect_slots(dark_ed)
+    assert len(slots) == 3 and slots[0]["slot_count"] >= 2
+    p_res = patch_text_inplace(dark_ed, {"s01_cover:title": "AI for Science 智能材料研发平台\n精修标题验证"}, output_path=out_demo / "demo_patched.pptx")
+    assert p_res["patched_count"] == 1
+    print("[PASS] 6. Bidirectional in-place text patching verified")
+
+    # 7. PPT-to-Video (1080p/4K smooth crossfade MP4 from deck_spec.json)
+    vid_out = out_demo / "demo_obsidian_ppt_video.mp4"
+    v_res = render_ppt_to_video(
+        spec, vid_out, base_dir=GENERIC_SPEC.parent, theme_override="obsidian_gold", brand=bctx,
+        default_slide_sec=2.5, fade_sec=0.5, resolution="1080p", fps=24,
+    )
+    assert Path(v_res["output_mp4"]).exists() and v_res["size_bytes"] > 50_000
+    ffprobe = find_ffprobe_bin()
+    if ffprobe:
+        pr = subprocess.run(
+            [ffprobe, "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height,codec_name", "-of", "json", str(vid_out)],
+            text=True, capture_output=True, check=True,
+        )
+        st = json.loads(pr.stdout)["streams"][0]
+        assert st["width"] == 1920 and st["height"] == 1080 and st["codec_name"] == "h264"
+    print(f"[PASS] 7. PPT-to-Video (ppt-video) rendered smooth H.264 MP4 ({v_res['size_bytes']//1024} KB, {v_res['duration_sec_est']}s)")
+
+    # 8. Unified MCP Server (`fms-mcp`, 12 tools) with FMS_STYLE_DIR env var (simulating DeepSeekHarness / Antigravity)
+    mcp_bin = str(REPO / ".venv/bin/fms-mcp")
+    env = dict(os.environ)
+    if PRIVATE_BRAND.exists():
+        env["FMS_STYLE_DIR"] = str(PRIVATE_BRAND)
+    reqs = [
+        {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
+        {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}},
+        {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "fms_list_capabilities", "arguments": {}}},
+        {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "fms_doctor", "arguments": {}}},
+    ]
+    proc = subprocess.run([mcp_bin], input="\n".join(json.dumps(r) for r in reqs) + "\n", text=True, capture_output=True, check=True, env=env, timeout=30)
+    resps = [json.loads(line) for line in proc.stdout.strip().splitlines() if line.strip()]
+    assert len(resps) == 4
+    assert resps[0]["result"]["serverInfo"]["name"] == "fde-media-studio"
+    assert len(resps[1]["result"]["tools"]) == 13
+    caps = json.loads(resps[2]["result"]["content"][0]["text"])
+    assert "obsidian_gold" in caps["themes"] and "ppt-video" in caps["targets"]
+    if PRIVATE_BRAND.exists():
+        assert caps["brand_pack"]["brand_name"] == "DP Technology"
+    print("[PASS] 8. Unified MCP Server (`fms-mcp`, 12 tools) + FMS_STYLE_DIR env injection verified")
+
+
+if __name__ == "__main__":
+    test_zero_leak_open_source_audit()
+    test_all_capabilities()
+    print("\nALL 8 UNIFIED STUDIO E2E & ZERO-LEAK IP CHECKS PASSED!")

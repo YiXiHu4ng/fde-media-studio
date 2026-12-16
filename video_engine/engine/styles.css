@@ -1,0 +1,499 @@
+/* ==========================================================================
+   cinema-promo-studio 跨平台瑞士光学精密渲染样式表
+   - 内置开源字体 StudioSans (Noto Sans SC VF) + StudioMono (JetBrains Mono VF)
+   - 同时原生支持 16:9 横屏 (1920x1080 @ DPR=2 -> 3840x2160) 与 9:16 竖屏 (1080x1920 @ DPR=2 -> 2160x3840)
+   - 低显存层叠管理：非活动幕强制 display:none，杜绝常驻显存膨胀
+   ========================================================================== */
+
+@import url("../assets/fonts/fonts.css");
+
+:root {
+  --bg-deep: #07090D;
+  --bg-mid: #10141D;
+  --ivory: #EEF2F7;
+  --titanium: #D2D8E2;
+  --platinum: #8A93A2;
+  --muted: #636E82;
+  --gold: #DEC086;
+  --gold-bright: #F3DFB4;
+  --data: #7BB4D4;
+  --algo: #D19266;
+  --know: #9A9CE6;
+  --reject: #A85555;
+  --ok: #78B79E;
+  --glass-bg: rgba(14, 18, 27, 0.68);
+  --glass-bg-dense: rgba(12, 16, 24, 0.84);
+  --hairline: rgba(210, 216, 226, 0.13);
+  --hairline-strong: rgba(210, 216, 226, 0.24);
+  --sans: "StudioSans", "Noto Sans SC", sans-serif;
+  --mono: "StudioMono", "JetBrains Mono", monospace;
+
+  /* 默认 16:9 几何参数 */
+  --stage-w: 1920px;
+  --stage-h: 1080px;
+  --cot-w: 480px;
+  --right-w: 1440px;
+  --pane-top: 68px;
+  --pane-h: 920px;
+  --glass-w: 1370px;
+  --glass-h: 792px;
+}
+
+body[data-aspect="9:16"] {
+  --stage-w: 1080px;
+  --stage-h: 1920px;
+  --cot-w: 302px;
+  --right-w: 778px;
+  --pane-top: 98px;
+  --pane-h: 1625px;
+  --glass-w: 708px;
+  --glass-h: 1442px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: var(--stage-w);
+  height: var(--stage-h);
+  overflow: hidden;
+  background: var(--bg-deep);
+  color: var(--ivory);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+  user-select: none;
+}
+
+#stage {
+  position: relative;
+  width: var(--stage-w);
+  height: var(--stage-h);
+  overflow: hidden;
+  perspective: 2400px;
+}
+
+.gl-layer {
+  position: absolute;
+  inset: 0;
+  width: var(--stage-w);
+  height: var(--stage-h);
+  display: block;
+  pointer-events: none;
+}
+#gl-bg    { z-index: 1; }
+#ui-root  { position: absolute; inset: 0; z-index: 2; }
+#ui-over  { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+#gl-grain { z-index: 10; }
+
+/* 顶部极简瑞士遥测条 */
+.top-telemetry {
+  position: absolute;
+  top: 20px;
+  left: 48px;
+  right: 48px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 8;
+  font-family: var(--mono);
+  font-size: 13.5px;
+  letter-spacing: 0.08em;
+  color: var(--platinum);
+}
+body[data-aspect="9:16"] .top-telemetry {
+  top: 38px;
+  left: 44px;
+  right: 44px;
+  height: 36px;
+}
+.top-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: 15.5px;
+  letter-spacing: 0.05em;
+  color: var(--titanium);
+}
+.top-brand-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.top-brand-sep { color: var(--muted); margin: 0 2px; }
+.top-brand-engine {
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: 14.5px;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+}
+.top-act-pill {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.top-act-label {
+  font-family: var(--sans);
+  font-size: 14.5px;
+  letter-spacing: 0.04em;
+  color: var(--titanium);
+}
+.top-progress-track {
+  position: absolute;
+  top: 56px;
+  left: 48px;
+  right: 48px;
+  height: 1px;
+  background: rgba(210, 216, 226, 0.12);
+  z-index: 8;
+}
+body[data-aspect="9:16"] .top-progress-track {
+  top: 84px;
+  left: 44px;
+  right: 44px;
+}
+.top-progress-bar {
+  height: 1px;
+  width: 0%;
+  background: linear-gradient(90deg, rgba(222, 192, 134, 0.45), var(--gold-bright));
+}
+
+/* 左侧思维链轨 */
+#cot-rail {
+  position: absolute;
+  top: var(--pane-top);
+  left: 0;
+  width: var(--cot-w);
+  height: var(--pane-h);
+  background: linear-gradient(180deg, rgba(11, 15, 23, 0.90), rgba(9, 12, 19, 0.84));
+  border-right: 1px solid rgba(210, 216, 226, 0.15);
+  backdrop-filter: blur(12px);
+  display: none;
+  flex-direction: column;
+  padding: 18px 24px 14px 32px;
+  z-index: 6;
+}
+body[data-aspect="9:16"] #cot-rail {
+  padding: 24px 18px 16px 22px;
+}
+.cot-header {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--hairline);
+}
+.cot-kicker {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+.cot-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.cot-head-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+body[data-aspect="9:16"] .cot-head-row {
+  flex-direction: column;
+  gap: 4px;
+}
+.cot-title {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ivory);
+  line-height: 1.2;
+}
+.cot-sub { font-size: 13px; color: var(--platinum); }
+.cot-progress-bar {
+  margin-top: 10px;
+  height: 2px;
+  background: rgba(210, 216, 226, 0.12);
+  overflow: hidden;
+}
+.cot-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--data), var(--gold));
+}
+.cot-body {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+  margin-top: 12px;
+  mask-image: linear-gradient(180deg, #000 0%, #000 94%, transparent 100%);
+}
+.cot-scroll { position: relative; }
+.cot-node {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.cot-rail-col {
+  width: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  padding-top: 5px;
+}
+.cot-bullet {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--node-accent, var(--platinum));
+  opacity: 0.45;
+}
+.cot-node.is-active .cot-bullet {
+  opacity: 1;
+  box-shadow: 0 0 0 4px rgba(222, 192, 134, 0.18);
+}
+.cot-node.is-done .cot-bullet { opacity: 0.85; }
+.cot-stem {
+  width: 1px;
+  flex: 1;
+  margin-top: 5px;
+  background: rgba(210, 216, 226, 0.14);
+}
+.cot-node-content { flex: 1; min-width: 0; }
+.cot-node-head { display: flex; align-items: baseline; gap: 8px; }
+.cot-num {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--node-accent, var(--platinum));
+  font-variant-numeric: tabular-nums;
+}
+.cot-name {
+  font-size: 16.5px;
+  font-weight: 600;
+  color: var(--ivory);
+  line-height: 1.25;
+}
+.cot-node-tag {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: var(--platinum);
+}
+.cot-lines {
+  margin-top: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.cot-line {
+  font-size: 13.5px;
+  line-height: 1.38;
+  color: var(--titanium);
+  font-variant-numeric: tabular-nums;
+}
+
+.cot-card-rec {
+  margin-top: 10px;
+  padding: 13px 15px;
+  border: 1.5px dashed rgba(222, 192, 134, 0.68);
+  background: rgba(222, 192, 134, 0.06);
+  border-radius: 8px;
+}
+.cot-card-meas {
+  margin-top: 10px;
+  padding: 13px 15px;
+  border: 1px solid rgba(123, 180, 212, 0.58);
+  border-left: 3px solid var(--data);
+  background: rgba(123, 180, 212, 0.08);
+  border-radius: 8px;
+}
+.cot-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.cot-badge-pred { font-size: 12px; font-weight: 600; color: var(--gold-bright); letter-spacing: 0.03em; }
+.cot-badge-meas { font-size: 12px; font-weight: 600; color: var(--data); letter-spacing: 0.03em; }
+.cot-mono { font-family: var(--mono); font-size: 12px; color: var(--platinum); font-variant-numeric: tabular-nums; }
+.cot-card-id { font-size: 16.5px; font-weight: 600; color: var(--ivory); margin-bottom: 6px; }
+.cot-card-kv {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13.5px;
+  line-height: 1.52;
+  color: var(--titanium);
+  font-variant-numeric: tabular-nums;
+}
+.cot-card-kv span:first-child { color: var(--platinum); }
+.gold-num { color: var(--gold-bright); font-family: var(--mono); font-weight: 600; }
+.cyan-num { color: var(--data); font-family: var(--mono); font-weight: 600; }
+
+.cot-footer {
+  padding-top: 10px;
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--platinum);
+}
+
+/* 幕舞台容器 */
+.act-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  display: none;
+  transform-origin: 50% 48%;
+  pointer-events: none;
+}
+
+.right-pane {
+  position: absolute;
+  top: var(--pane-top);
+  left: var(--cot-w);
+  width: var(--right-w);
+  height: var(--pane-h);
+  padding: 14px 36px 12px 36px;
+  display: flex;
+  flex-direction: column;
+}
+body[data-aspect="9:16"] .right-pane {
+  padding: 24px 36px 20px 36px;
+}
+
+.full-pane {
+  position: absolute;
+  top: var(--pane-top);
+  left: 0;
+  width: var(--stage-w);
+  height: var(--pane-h);
+  padding: 14px 56px 12px 56px;
+  display: flex;
+  flex-direction: column;
+}
+body[data-aspect="9:16"] .full-pane {
+  padding: 24px 48px 20px 48px;
+}
+
+.act-head { flex-shrink: 0; margin-bottom: 12px; }
+.act-micro {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent, var(--gold));
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.act-micro-line {
+  width: 24px;
+  height: 1px;
+  background: var(--accent, var(--gold));
+  opacity: 0.7;
+}
+.act-title-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+.act-h1 {
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: var(--ivory);
+}
+.right-pane .act-h1 { font-size: 32px; }
+.act-sub {
+  margin-top: 5px;
+  font-size: 16.5px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--platinum);
+}
+.right-pane .act-sub { margin-top: 0; font-size: 15.5px; }
+
+/* 精确匹配 Canvas 边界的光学磨砂玻璃面（1px 顶光边，零套娃） */
+.right-pane .glass-plane {
+  flex: none !important;
+  width: var(--glass-w);
+  height: var(--glass-h);
+  margin-left: -1px;
+}
+.glass-plane {
+  position: relative;
+  background: linear-gradient(180deg, rgba(22, 27, 39, 0.74) 0%, rgba(12, 16, 24, 0.80) 100%);
+  border: 1px solid rgba(210, 216, 226, 0.15);
+  border-top-color: rgba(238, 242, 247, 0.28);
+  border-radius: 14px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.42);
+}
+.glass-plane.gold-bevel {
+  border-color: rgba(222, 192, 134, 0.34);
+  border-top-color: rgba(243, 223, 180, 0.62);
+  background: linear-gradient(180deg, rgba(32, 29, 24, 0.74) 0%, rgba(15, 17, 24, 0.85) 100%);
+}
+.glass-plane.data-bevel { border-top-color: rgba(123, 180, 212, 0.56); }
+.glass-plane.algo-bevel { border-top-color: rgba(209, 146, 102, 0.56); }
+.glass-plane.know-bevel { border-top-color: rgba(154, 156, 230, 0.56); }
+
+/* 底部专属字幕安全区（16:9 位于 y >= 992px；9:16 位于 y >= 1728px） */
+#subtitle-bar {
+  position: absolute;
+  left: 96px;
+  right: 96px;
+  bottom: 18px;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  z-index: 9;
+  pointer-events: none;
+}
+body[data-aspect="9:16"] #subtitle-bar {
+  left: 56px;
+  right: 56px;
+  bottom: 52px;
+  min-height: 92px;
+}
+#subtitle-text {
+  display: inline-block;
+  max-width: 1560px;
+  padding: 10px 28px;
+  border-radius: 10px;
+  background: rgba(7, 9, 13, 0.82);
+  border: 1px solid rgba(210, 216, 226, 0.13);
+  backdrop-filter: blur(10px);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.38;
+  letter-spacing: 0.025em;
+  color: var(--ivory);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.68);
+}
+body[data-aspect="9:16"] #subtitle-text {
+  max-width: 960px;
+  padding: 14px 28px;
+  font-size: 27px;
+}
+
+.scene-canvas { display: block; }
+.mono-num { font-family: var(--mono); font-variant-numeric: tabular-nums; }

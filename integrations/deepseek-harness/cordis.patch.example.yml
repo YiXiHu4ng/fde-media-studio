@@ -1,0 +1,17 @@
+# DeepSeek Harness (`dsh`) drop-in profile patch overlay
+# Usage:
+#   1. Replace `/path/to/fde-media-studio` and `/path/to/my-brand-pack` with your local paths.
+#   2. Append to `$DSH_HOME/profiles/<your-profile>/cordis.patch.yml`
+#      OR launch directly with: `dsh web --patch ./integrations/deepseek-harness/cordis.patch.example.yml`
+
+- id: mcp-fde-media-studio
+  name: "@deepseek-ai/dsh-mcp-client"
+  config:
+    transport: stdio
+    serverName: fde-media-studio
+    command: "/path/to/fde-media-studio/.venv/bin/fms-mcp"
+    args: []
+    env:
+      FMS_STYLE_DIR: "/path/to/my-brand-pack"
+    toolCallTimeoutMs: 180000
+    failOnStartupError: false

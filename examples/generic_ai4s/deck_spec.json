@@ -1,0 +1,104 @@
+{
+  "meta": {
+    "title": "Next-Gen Materials AI4S R&D Platform Showcase",
+    "client": "Generic Advanced Materials Lab",
+    "purpose": "solution",
+    "audience": "enterprise_industrial",
+    "theme": "cobalt_tech",
+    "start_page_number": 1,
+    "show_page_number": true
+  },
+  "slides": [
+    {
+      "id": "s01_cover",
+      "layout": "L01_COVER",
+      "title": "AI for Science 智能材料研发平台\n从机理建模到干湿闭环",
+      "duration_sec": 3.5,
+      "data": {
+        "kicker": "OPEN-SOURCE AI4S MEDIA STUDIO · DEMO",
+        "subtitle": "一套统一规范同时产出原生可编辑 PPT、真 4K 影棚级渲染图与 4K 动效演示视频",
+        "client": "先进材料与化工工艺通用演示",
+        "presenter": "AI4S Solutions Team",
+        "date": "2026"
+      }
+    },
+    {
+      "id": "s02_science_route",
+      "layout": "L04_THREE_COL_SCIENCE",
+      "title": "『核心场景 | 多组分催化配方与工艺窗口协同优化』",
+      "lead": "融合第一性原理机理特征与实验小样本数据，在原料成本、收率与稳定性多约束下高效锁定最优工艺窗口。",
+      "takeaway": "通过“机理特征 + 代理模型 + 帕累托多目标推荐”，显著压缩研发试错轮次并提升工艺鲁棒性。",
+      "duration_sec": 4.5,
+      "data": {
+        "left_title": "01 核心痛点与挑战",
+        "left_icon": "alert",
+        "challenges": [
+          { "icon": "ore", "title": "多组分强耦合", "desc": "配方比例与温度压力存在强非线性交互，难以单因素试错。" },
+          { "icon": "flask", "title": "实验周期长、成本高", "desc": "单轮合成与表征耗时数周，迫切需要高信息增益实验推荐。" },
+          { "icon": "target", "title": "多目标权衡难", "desc": "需同步兼顾转化率、能耗成本与长期循环寿命边界。" }
+        ],
+        "center_title": "02 AI4S 混合建模路线",
+        "center_icon": "molecule",
+        "methods": [
+          { "icon": "atom", "title": "物理机理先验", "desc": "反应动力学与热力学特征", "spotlight": true },
+          { "icon": "database", "title": "代理模型工厂", "desc": "小样本高精度预测与不确定度" },
+          { "icon": "chart_up", "title": "主动学习优化", "desc": "多目标帕累托候选推荐" }
+        ],
+        "center_mode": "io_model",
+        "inputs": [
+          { "icon": "molecule", "title": "组分特征", "desc": "配比 / 活性位 / 粒径" },
+          { "icon": "gear", "title": "工艺变量", "desc": "温度 / 压力 / 停留时间" },
+          { "icon": "shield", "title": "硬性约束", "desc": "成本上限 / 安全边界" }
+        ],
+        "core_model": { "icon": "molecule", "title": "机理—数据融合\n多目标优化核心" },
+        "outputs": [
+          { "icon": "layers", "title": "高潜候选配方", "desc": "Top-K 实验推荐清单" },
+          { "icon": "sliders", "title": "稳健工艺窗口", "desc": "抗波动操作参数区间" },
+          { "icon": "chart_up", "title": "性能与置信度", "desc": "均值预测与误差区间" }
+        ],
+        "bottom_charts": [
+          { "kind": "ternary_heatmap", "title": "三元配方响应面（技术示意）", "vertices": ["组分A", "组分B", "组分C"], "cbar_label": "相对活性" },
+          { "kind": "process_window_contour", "title": "稳健操作工艺窗口（技术示意）", "xlabel": "温度", "ylabel": "浓度", "cbar_label": "综合收率", "window_label": "优选区" }
+        ],
+        "right_title": "03 预期业务价值（示意）",
+        "right_icon": "chart_bar",
+        "right_chart": { "kind": "pareto_front", "title": "收率—成本帕累托前沿（示意）", "xlabel": "单位配方成本", "ylabel": "目标收率" },
+        "values": [
+          { "icon": "check_square", "title": "显著压缩试错轮次" },
+          { "icon": "check_square", "title": "精准平衡收率与成本" },
+          { "icon": "check_square", "title": "沉淀企业专属研发资产" }
+        ]
+      }
+    },
+    {
+      "id": "s03_closed_loop",
+      "layout": "L05_LAYERED_CLOSED_LOOP",
+      "title": "『平台架构 | 干湿闭环智能研发底座』",
+      "lead": "打通多尺度计算模拟、垂类大模型、智能体编排与自动化实验验证，形成持续进化的研发闭环。",
+      "takeaway": "统一数据与知识中台连接干实验与湿实验，让每一轮实验数据都成为下一轮模型跃升的燃料。",
+      "duration_sec": 4.0,
+      "data": {
+        "loop_label": "干湿闭环",
+        "left_title": "干实验：计算与模拟",
+        "left_items": [
+          { "icon": "atom", "title": "第一性原理计算", "desc": "电子结构与反应势垒模拟" },
+          { "icon": "molecule", "title": "分子动力学模拟", "desc": "界面吸附与扩散输运分析" },
+          { "icon": "chart_up", "title": "高通量代理筛选", "desc": "万级候选空间秒级评估" }
+        ],
+        "layers": [
+          { "num": 5, "icon": "layers", "title": "应用层", "desc": "配方设计  |  工艺优化  |  质量预测  |  智能决策" },
+          { "num": 4, "icon": "bot", "title": "智能体层", "desc": "任务拆解  |  工具调用  |  实验工单自动编排" },
+          { "num": 3, "icon": "molecule", "title": "模型层", "desc": "机理先验  |  代理模型  |  多目标贝叶斯优化" },
+          { "num": 2, "icon": "book", "title": "知识数据层", "desc": "多模态文献库  |  结构化实验数据  |  工艺规则" },
+          { "num": 1, "icon": "shield", "title": "安全运维层", "desc": "内网私有部署  |  权限隔离  |  全流程审计" }
+        ],
+        "right_title": "湿实验：验证与表征",
+        "right_items": [
+          { "icon": "flask", "title": "小试与中试合成", "desc": "自动化工站精准配样验证" },
+          { "icon": "search", "title": "多维表征解析", "desc": "形貌、物相与结构定量表征" },
+          { "icon": "database", "title": "实验数据回流", "desc": "自动入库驱动主动学习迭代" }
+        ]
+      }
+    }
+  ]
+}
