@@ -161,9 +161,15 @@ python3 -m venv .venv
 
 将 [adapters/SKILL.md](adapters/SKILL.md) 复制到对应 Agent 的 Skills 目录，即可通过自然语言直接完成排版策划、品牌包绑定与 PPT/视频交付。
 
-### DeepSeek Harness (`dsh`) 原生插件
+### DeepSeek Harness (`dsh`) 原生插件（Bundle）
 
-仓库内置了完整的 DeepSeek Harness 原生 Cordis 插件 `integrations/dsh-plugin/`（自带 Web UI 可视化设置表单填写 `styleDir` / 默认主题 / 默认交付模式，激活时自动挂载全部 13 个 MCP 工具并注册 `fde-media-studio` Skill）：
+仓库内置了完整的 DeepSeek Harness 原生 Cordis 组合包 `integrations/dsh-plugin/`（自带图标、双语元信息与可视化设置表单填写 `styleDir` / 默认主题 / 默认交付模式，激活时自动挂载全部 13 个 MCP 工具并注册 `fde-media-studio` Skill）。
+
+**图形界面直接安装（无需敲命令）**：在 DeepSeek Harness 左侧栏点 **插件 → 添加插件**，直接粘贴以下任意一项即可：
+- **GitHub 仓库地址**：`git+https://github.com/YiXiHu4ng/fde-media-studio.git#main&path:/integrations/dsh-plugin`
+- **本地目录路径**：`/path/to/fde-media-studio/integrations/dsh-plugin`
+
+或使用命令行安装：
 
 ```bash
 dsh plugin --profile desktop add /path/to/fde-media-studio/integrations/dsh-plugin

@@ -1,0 +1,13 @@
+{
+  "meta": {
+    "title": "FDE Media Studio",
+    "description": "原生可编辑 PPT、4K 影棚级渲染、PPT 视频与 4K 宣传片一体化引擎，支持自定义品牌包路径。"
+  },
+  "$description": "FDE Media Studio：原生可编辑 PPT、4K 影棚级 PPT、PPT 动效视频与 4K 宣传片一体化插件。",
+  "styleDir": "品牌包 / 风格目录路径 (styleDir)",
+  "defaultTheme": "默认视觉主题",
+  "defaultTarget": "默认交付形态",
+  "mcpCommand": "fms-mcp 可执行文件路径（可选，默认自动探测）",
+  "toolCallTimeoutMs": "MCP 工具调用超时时间（毫秒）",
+  "failOnStartupError": "启动失败时中止插件激活"
+}

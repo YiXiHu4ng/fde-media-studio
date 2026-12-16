@@ -15,7 +15,9 @@ import * as mcpClient from '@deepseek-ai/dsh-mcp-client';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
-const SKILL_PATH = path.join(REPO_ROOT, 'adapters', 'SKILL.md');
+const LOCAL_SKILL_PATH = path.join(__dirname, 'SKILL.md');
+const REPO_SKILL_PATH = path.join(REPO_ROOT, 'adapters', 'SKILL.md');
+const SKILL_PATH = fs.existsSync(LOCAL_SKILL_PATH) ? LOCAL_SKILL_PATH : REPO_SKILL_PATH;
 
 export const name = 'fde-media-studio';
 
@@ -104,6 +106,10 @@ export async function apply(ctx, config) {
     env.FMS_STYLE_DIR = config.styleDir.trim();
   }
 
+  const mcpCwd = fs.existsSync(path.join(REPO_ROOT, 'pyproject.toml'))
+    ? REPO_ROOT
+    : process.cwd();
+
   // 1. Mount the 13-tool fms-mcp server cleanly via @deepseek-ai/dsh-mcp-client (effect-scoped HMR)
   ctx.plugin(mcpClient, {
     transport: 'stdio',
@@ -111,7 +117,7 @@ export async function apply(ctx, config) {
     command,
     args: [],
     env,
-    cwd: REPO_ROOT,
+    cwd: mcpCwd,
     toolCallTimeoutMs: config.toolCallTimeoutMs ?? 180000,
     failOnStartupError: Boolean(config.failOnStartupError),
   });

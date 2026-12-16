@@ -1,0 +1,43 @@
+---
+name: fde-media-studio
+description: Unified presentation and 4K video production skill generating natively editable PPTX, 4K Studio PPTX, animated slide videos (ppt-video), and 4K narrated promo videos (video-4k), with one-command Brand Pack extraction from any user .pptx and reference style cloning.
+---
+
+# FDE Media Studio · Agent Workflow
+
+## 0. Environment Check & Brand Pack Onboarding
+
+1. Call `fms_doctor` (or `fms doctor`) to check editable PPTX, 4K Chromium CDP, FFmpeg, video engine, and active Brand Pack status.
+2. **If the user provides an existing company/personal `.pptx` as their brand reference**:
+   - Call `fms_init_brand_from_pptx(reference_pptx=..., output_dir=..., bind=True)` to automatically extract their logo, copyright footer, color palette, and dominant font into a Brand Pack and bind it immediately.
+3. **If the user already has a style/brand folder**:
+   - Call `fms_set_style_dir(style_dir=...)` (or read from `FMS_STYLE_DIR`).
+
+## 1. Confirm Delivery Target & Visual Theme
+
+- **Targets (`target`)**:
+  - `ppt-editable`: 100% native editable `.pptx` (PowerPoint/WPS compatible, supports bidirectional slot patching)
+  - `ppt-4k`: 4K (`3840×2160`) Chromium renders + DOM overflow QA + contact sheet + `.pptx`
+  - `ppt-both`: Generates both `ppt-editable` and `ppt-4k` from one `deck_spec.json`
+  - `ppt-video`: Smooth crossfade 4K/1080p `.mp4` video rendered from the slide deck
+  - `video-4k`: Full 4K 24fps narrated promo video via `fms_video_cli` (`init` -> confirm script -> `tts` -> `qa` -> confirm contact sheet -> `render`)
+- **Themes**:
+  - Call `fms_list_capabilities` to see all 5 built-in themes (`cobalt_tech`, `indigo_clean`, `engineering_slate`, `obsidian_gold`, `ai4s_cobalt_dark`) plus any custom themes in the user's Brand Pack.
+  - If the user provides a reference image (`.png`/`.jpg`) or `.pptx` purely for style inspiration, call `fms_extract_style` to save a reusable theme JSON.
+
+## 2. Author Structured `deck_spec.json` & Photo Slot Policy
+
+1. Choose from the 10 built-in layouts (`L01_COVER`, `L02_PROCESS_SPOTLIGHT`, `L03_HUB_AND_UI`, `L04_THREE_COL_SCIENCE`, `L05_LAYERED_CLOSED_LOOP`, `L06_CARD_MATRIX`, `L07_CASE_STUDY`, `L08_ROADMAP_DELIVERABLES`, `L09_NATIVE_TABLE`, `L10_TWO_COL_COMPARE`), 31 linear SVG icons, and 5 Matplotlib scientific charts.
+2. **Never use image-generation models to render full slides with text.** For small photo frames, follow the 3-tier policy:
+   - Tier 1: Real photos or `<style_dir>/photos/` library;
+   - Tier 2: Missing photo slots -> call `fms_list_photo_slots` to obtain enforced `NO text / NO labels / NO frames` prompts for localized visual generation;
+   - Tier 3: Omit `photo` for clean vector-only rendering.
+
+## 3. Validate, Build, Merge & Refine
+
+1. Call `fms_validate_spec` before building.
+2. Call `fms_build` with the user's chosen `target` and `theme`. Verify `qa_overflow_count == 0` for `ppt-4k` / `ppt-video`.
+3. **Hybrid reference PPT reuse**: When asked to keep specific slides from an existing `.pptx`, call `fms_merge_deck(reference_pptx, insert_pptx, output_path, keep_before, keep_after)`.
+4. **Bidirectional refinement**:
+   - User edited layout in WPS/PowerPoint and wants wording tweaks only -> `fms_inspect_slots` + `fms_patch_text_inplace`.
+   - User wants to redesign only one slide while keeping all other edited slides -> `fms_rebuild_slide`.

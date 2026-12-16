@@ -161,9 +161,15 @@ Works with any MCP-compatible Agent (Antigravity, DeepSeekHarness, Claude Code, 
 
 Copy [adapters/SKILL.md](adapters/SKILL.md) into your Agent's skills directory to enable full natural-language slide planning, style extraction, and video workflows.
 
-### Native DeepSeek Harness (`dsh`) Plugin
+### Native DeepSeek Harness (`dsh`) Bundle Plugin
 
-For **DeepSeek Harness (`dsh`)**, a native Cordis plugin is included under `integrations/dsh-plugin/` (with Web UI Settings fields for `styleDir`, `defaultTheme`, and `defaultTarget`, automatic MCP mounting, and bundled Skill registration):
+For **DeepSeek Harness (`dsh`)**, a native Cordis bundle is included under `integrations/dsh-plugin/` (with Web UI Settings fields for `styleDir`, `defaultTheme`, and `defaultTarget`, automatic MCP mounting, and bundled Skill registration).
+
+**Install in DeepSeek Harness UI (no CLI needed):** open **Plugins → Add Plugin** and paste either:
+- **GitHub URL**: `git+https://github.com/YiXiHu4ng/fde-media-studio.git#main&path:/integrations/dsh-plugin`
+- **Local directory**: `/path/to/fde-media-studio/integrations/dsh-plugin`
+
+Or via CLI:
 
 ```bash
 dsh plugin --profile desktop add /path/to/fde-media-studio/integrations/dsh-plugin

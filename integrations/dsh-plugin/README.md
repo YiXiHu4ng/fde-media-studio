@@ -1,22 +1,26 @@
-# DeepSeek Harness (`dsh`) Plugin — `dsh-plugin-fde-media-studio`
+# DeepSeek Harness (`dsh`) Bundle Plugin — `dsh-plugin-fde-media-studio`
 
-Native Cordis plugin for **DeepSeek Harness (`dsh`)** that automatically:
+Native **DeepSeek Harness (`dsh`) bundle** that automatically:
 1. Mounts all 13 `fms-mcp` tools under `mcp__fde-media-studio__*` with HMR hot-reload;
-2. Registers the `fde-media-studio` workflow Skill into `ctx.skills`;
-3. Exposes a visual **Settings UI form** (via `@deepseek-ai/schemastery`) so users can configure their own `styleDir` (Brand Pack path), `defaultTheme`, and `defaultTarget` directly inside DeepSeek Harness.
+2. Registers the bundled `fde-media-studio` workflow Skill into `ctx.skills`;
+3. Exposes a visual **Settings UI form** (via `@deepseek-ai/schemastery`) so users can configure `styleDir` (Brand Pack path), `defaultTheme`, and `defaultTarget` directly inside DeepSeek Harness.
 
-## Install into a `dsh` Profile
+## Option A: Install directly in DeepSeek Harness UI (No CLI needed)
+
+1. Open DeepSeek Harness → click **插件 (Plugins)** in the left sidebar → click **添加插件 (Add Plugin)**.
+2. Paste either the **GitHub bundle URL** or your **local directory path**:
+   - **GitHub URL**: `git+https://github.com/YiXiHu4ng/fde-media-studio.git#main&path:/integrations/dsh-plugin`
+   - **Local Path**: `/path/to/fde-media-studio/integrations/dsh-plugin`
+3. Click **安装 (Install)** → **立即启用 (Enable now)**.
+4. Make sure the Python backend (`fms-mcp`) is installed on your machine (`pip install -e /path/to/fde-media-studio`), and optionally set `styleDir` / `mcpCommand` in the plugin settings.
+
+## Option B: Install via CLI
 
 ```bash
-# 1. Make sure fde-media-studio Python environment is installed
-cd /path/to/fde-media-studio
-python3 -m venv .venv && .venv/bin/pip install -e .
-
-# 2. Install the Cordis plugin into your dsh profile (e.g. desktop / web / tui)
 dsh plugin --profile desktop add /path/to/fde-media-studio/integrations/dsh-plugin
 ```
 
-## Configure in `cordis.patch.yml` (or via DeepSeek Harness Web UI Settings)
+## Configuration Example (`cordis.patch.yml` or Settings UI)
 
 ```yaml
 - id: fde-media-studio
