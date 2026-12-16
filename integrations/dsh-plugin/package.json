@@ -1,0 +1,29 @@
+{
+  "name": "dsh-plugin-fde-media-studio",
+  "version": "0.1.0",
+  "description": "DeepSeek Harness (dsh) Cordis plugin for FDE Media Studio: auto-mounts the 13-tool fms-mcp server, registers the bundled workflow skill, and exposes a visual Settings form for Brand Pack styleDir, default theme, and delivery target.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "locale/*.json",
+    "README.md"
+  ],
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "~4.1.0",
+    "@deepseek-ai/dsh-mcp-client": ">=0.2.0",
+    "@deepseek-ai/dsh-skill": ">=0.2.0",
+    "@deepseek-ai/schemastery": "~3.19.0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-skill": {
+      "optional": true
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "$description": "FDE Media Studio: unified editable PPTX, 4K Studio PPT, slide videos, and 4K promo video toolkit.",
+  "styleDir": "Brand Pack / Style Directory",
+  "defaultTheme": "Default Visual Theme",
+  "defaultTarget": "Default Delivery Target",
+  "mcpCommand": "fms-mcp Executable Path (optional)",
+  "toolCallTimeoutMs": "MCP Tool Timeout (ms)",
+  "failOnStartupError": "Fail Activation on Startup Error"
+}
