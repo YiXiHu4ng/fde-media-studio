@@ -28,6 +28,7 @@ from fde_media_studio.ppt.primitives import (
 )
 from fde_media_studio.core.brand_pack import BrandContext
 from fde_media_studio.core.themes import ThemePreset
+from fde_media_studio.ppt.compose_ppt import render_l00_compose
 
 
 def _resolve_asset(path_str: Optional[str], base_dir: Optional[Path], brand: Optional[BrandContext] = None) -> Optional[Path]:
@@ -1339,7 +1340,7 @@ def render_l09_native_table(slide, spec: Dict[str, Any], box: Tuple[float, float
 
     # Body rows with crisp zebra striping
     for ri, row in enumerate(rows):
-        bg_hex = theme.subcard_bg if ri % 2 == 1 else "FFFFFF"
+        bg_hex = theme.subcard_bg if ri % 2 == 1 else (theme.panel_bg if theme.mode == "dark" else "FFFFFF")
         for ci in range(n_cols):
             val = str(row[ci]) if ci < len(row) else ""
             cell = table.cell(ri + 1, ci)
@@ -1404,6 +1405,7 @@ def render_l10_two_col_compare(slide, spec: Dict[str, Any], box: Tuple[float, fl
 
 
 LAYOUT_RENDERERS: Dict[str, Callable] = {
+    "L00_COMPOSE": render_l00_compose,
     "L01_COVER": render_l01_cover,
     "L02_PROCESS_SPOTLIGHT": render_l02_process_spotlight,
     "L03_HUB_AND_UI": render_l03_hub_and_ui,

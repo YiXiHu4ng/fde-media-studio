@@ -8,6 +8,7 @@ from typing import Any, Dict, List, Optional
 
 import jsonschema
 
+from fde_media_studio.core.compose import validate_compose_tree
 from fde_media_studio.core.icons import ICON_SPECS
 
 
@@ -94,6 +95,9 @@ def lint_deck(spec: Dict[str, Any], forbidden_terms: Optional[List[str]] = None)
             issues.append(LintIssue("warning", sid, "lead", "Lead ribbon may wrap to 2 lines."))
         if slide.get("takeaway") and cjk_len(slide["takeaway"]) > 64:
             issues.append(LintIssue("warning", sid, "takeaway", "Takeaway ribbon may wrap."))
+        if slide.get("layout") == "L00_COMPOSE":
+            for lvl, pth, msg in validate_compose_tree(slide.get("data", {}), sid):
+                issues.append(LintIssue(lvl, sid, pth, msg))
         _walk(slide.get("data", {}), sid, "data", issues, audience, forb)
 
     return LintReport(ok=not any(i.level == "error" for i in issues), issues=issues)

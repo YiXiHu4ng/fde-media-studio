@@ -9,6 +9,7 @@ from pathlib import Path
 from pptx import Presentation
 
 from fde_media_studio.core import load_brand_context
+from fde_media_studio.core.linter import lint_deck
 from fde_media_studio.ppt import compile_deck, inspect_slots, patch_text_inplace
 from fde_media_studio.studio4k import doctor_studio_env, render_studio_4k_deck
 from fde_media_studio.style import bootstrap_brand_pack_from_pptx, extract_style_from_reference, merge_reference_deck
@@ -147,12 +148,33 @@ def test_all_capabilities():
     assert len(resps[1]["result"]["tools"]) == 13
     caps = json.loads(resps[2]["result"]["content"][0]["text"])
     assert "obsidian_gold" in caps["themes"] and "ppt-video" in caps["targets"]
+    assert "L00_COMPOSE" in caps["layouts"] and "svg_diagram" in caps["compose_widgets"]
     if PRIVATE_BRAND.exists():
         assert caps["brand_pack"]["brand_name"] == "DP Technology"
-    print("[PASS] 8. Unified MCP Server (`fms-mcp`, 12 tools) + FMS_STYLE_DIR env injection verified")
+    print("[PASS] 8. Unified MCP Server (`fms-mcp`, 13 tools) + FMS_STYLE_DIR env injection verified")
+
+    # 9. Composable Bento Engine (L00_COMPOSE) dual-track build (Editable PPTX + 4K Studio DOM QA + slot patch)
+    bento_spec_path = REPO / "examples/bento_compose_demo/deck_spec.json"
+    bento_spec = json.loads(bento_spec_path.read_text(encoding="utf-8"))
+    bento_lint = lint_deck(bento_spec)
+    assert bento_lint.ok, f"Bento demo lint failed: {bento_lint.to_dict()}"
+
+    bento_edit_out = out_demo / "bento_editable.pptx"
+    compile_deck(bento_spec, bento_edit_out, base_dir=bento_spec_path.parent)
+    bento_slots = inspect_slots(bento_edit_out)
+    total_bento_slots = sum(len(s.get("slots", [])) for s in bento_slots)
+    assert total_bento_slots >= 20, f"Expected >=20 editable slots in Bento PPTX, got {total_bento_slots}"
+
+    bento_4k_out = out_demo / "bento_4k.pptx"
+    bento_4k_res = render_studio_4k_deck(
+        bento_spec, bento_4k_out, base_dir=bento_spec_path.parent,
+        make_contact_sheet=True,
+    )
+    assert bento_4k_res["qa_overflow_count"] == 0, f"Bento 4K DOM overflows: {bento_4k_res}"
+    print(f"[PASS] 9. Composable Bento Engine (L00_COMPOSE): {total_bento_slots} editable slots + 4K DOM QA overflows=0")
 
 
 if __name__ == "__main__":
     test_zero_leak_open_source_audit()
     test_all_capabilities()
-    print("\nALL 8 UNIFIED STUDIO E2E & ZERO-LEAK IP CHECKS PASSED!")
+    print("\nALL 9 UNIFIED STUDIO E2E & ZERO-LEAK IP CHECKS PASSED!")

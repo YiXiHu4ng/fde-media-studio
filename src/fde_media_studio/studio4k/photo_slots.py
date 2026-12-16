@@ -57,5 +57,19 @@ def list_pending_photo_slots(spec: Dict[str, Any], base_dir: Optional[Path] = No
         for idx, rp in enumerate(data.get("right_compare_photos", [])):
             if isinstance(rp, dict):
                 check_obj(sid, f"compare_{idx}", rp, "1:1")
+        if sl.get("layout") == "L00_COMPOSE":
+            def _walk_compose(node: Any, path_tag: str) -> None:
+                if not isinstance(node, dict):
+                    return
+                if node.get("type") == "image_slot":
+                    probe = {
+                        "photo": node.get("image_path") or node.get("photo"),
+                        "photo_prompt": node.get("photo_prompt"),
+                        "caption": node.get("caption"),
+                    }
+                    check_obj(sid, path_tag, probe, "16:9")
+                for ci, ch in enumerate(node.get("children") or []):
+                    _walk_compose(ch, f"{path_tag}_{ci}")
+            _walk_compose(data.get("root") or data, "compose")
 
     return pending

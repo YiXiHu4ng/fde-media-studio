@@ -1,0 +1,175 @@
+{
+  "meta": {
+    "title": "Composable Bento Engine Showcase",
+    "client": "General Technology Review",
+    "purpose": "solution",
+    "audience": "enterprise_industrial",
+    "theme": "cobalt_tech",
+    "copyright": "FDE Media Studio · Composable Bento Demo"
+  },
+  "slides": [
+    {
+      "id": "B01_EXEC_DASHBOARD",
+      "layout": "L00_COMPOSE",
+      "title": "自由积木排版示例：左 KPI+表格 / 右 流程+趋势图+结论横幅",
+      "lead": "非穷举式任意嵌套 Bento 栅格：同一份 JSON 同时编译为原生可编辑 PPTX 与 4K 影棚级画面",
+      "data": {
+        "gap": 0.16,
+        "root": {
+          "type": "row",
+          "children": [
+            {
+              "weight": 5,
+              "type": "col",
+              "children": [
+                {
+                  "weight": 2.8,
+                  "type": "kpi_strip",
+                  "direction": "row",
+                  "items": [
+                    { "value": "-42%", "label": "研发试验周期", "delta": "对比传统试错", "tone": "primary" },
+                    { "value": "3.6x", "label": "候选命中率", "delta": "Top-5 验证通过", "tone": "success" },
+                    { "value": "0", "label": "排版溢出告警", "delta": "4K DOM 自动门禁", "tone": "warm" }
+                  ]
+                },
+                {
+                  "weight": 7.2,
+                  "type": "table",
+                  "panel_title": "核心交付模块与量化基准",
+                  "panel_icon": "clipboard",
+                  "headers": ["模块", "传统方式", "积木引擎方案", "收益"],
+                  "col_widths": [2.2, 2.4, 2.8, 1.8],
+                  "highlight_cols": [2, 3],
+                  "rows": [
+                    ["版式扩展", "硬编码 L01-L99", "任意嵌套 Bento 栅格", "无限版式"],
+                    ["可编辑性", "生图死像素", "原生 PPTX 形状+表格", "100% 可改"],
+                    ["数据图表", "截图粘贴模糊", "300 DPI 参数化渲染", "自动适配明暗"],
+                    ["团队风格", "写死在代码里", "外部 Brand Pack 注入", "零泄密开源"]
+                  ],
+                  "caption": "所有表格单元在 ppt-editable 中均为 PowerPoint / WPS 原生可编辑表格"
+                }
+              ]
+            },
+            {
+              "weight": 7,
+              "type": "col",
+              "children": [
+                {
+                  "weight": 3.0,
+                  "type": "flow_steps",
+                  "panel_title": "端到端自动编排链路",
+                  "panel_icon": "loop",
+                  "direction": "row",
+                  "steps": [
+                    { "num": "01", "icon": "bot", "title": "意图拆解", "desc": "自然语言转 Bento 树" },
+                    { "num": "02", "icon": "layers", "title": "坐标求解", "desc": "自动防重叠对齐", "highlight": true },
+                    { "num": "03", "icon": "sliders", "title": "双轨编译", "desc": "PPTX + 4K 同步生成" },
+                    { "num": "04", "icon": "shield", "title": "DOM 门禁", "desc": "零截断自动验收" }
+                  ]
+                },
+                {
+                  "weight": 5.3,
+                  "type": "row",
+                  "children": [
+                    {
+                      "weight": 6,
+                      "type": "chart",
+                      "panel_title": "季度迭代效率趋势",
+                      "panel_icon": "chart_up",
+                      "chart": {
+                        "kind": "line_trend",
+                        "x_labels": ["Q1", "Q2", "Q3", "Q4"],
+                        "y_label": "交付效率指数",
+                        "series": [
+                          { "name": "传统手工", "values": [35, 38, 41, 43] },
+                          { "name": "积木引擎", "values": [48, 72, 91, 118] }
+                        ]
+                      }
+                    },
+                    {
+                      "weight": 4,
+                      "type": "card",
+                      "icon": "target",
+                      "title": "设计原则",
+                      "badge": "Atomic",
+                      "tone": "secondary",
+                      "items": [
+                        "栅格算坐标，杜绝 AI 猜像素",
+                        "11 类原子积木覆盖绝大多数信息结构",
+                        "支持自定义 SVG 逃生舱扩展任意拓扑图"
+                      ],
+                      "tags": ["原生可编辑", "4K 影棚", "明暗双态"]
+                    }
+                  ]
+                },
+                {
+                  "weight": 1.7,
+                  "type": "callout",
+                  "icon": "check_circle",
+                  "tone": "primary",
+                  "title": "核心结论",
+                  "text": "用 1 套递归栅格引擎 + 11 个原子积木替代无穷举整页模板，兼顾自由度与工程确定性。"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "B02_DIAGRAMS_AND_SVG",
+      "layout": "L00_COMPOSE",
+      "title": "结构化拓扑图与 AI 自定义矢量 SVG 逃生舱",
+      "lead": "内置辐射环、四象限、漏斗、时间轴四大原生图元，同时支持主题感知自定义 SVG 嵌入任意格子",
+      "theme_override": "obsidian_gold",
+      "data": {
+        "gap": 0.18,
+        "root": {
+          "type": "col",
+          "children": [
+            {
+              "weight": 6.4,
+              "type": "row",
+              "children": [
+                {
+                  "weight": 5,
+                  "type": "diagram",
+                  "kind": "hub_spoke",
+                  "panel_title": "中心辐射生态（原生可编辑）",
+                  "panel_icon": "atom",
+                  "center": "Bento\n核心引擎",
+                  "nodes": [
+                    { "title": "品牌包隔离", "desc": "Logo / 色板外置" },
+                    { "title": "双轨交付", "desc": "PPTX + 4K + MP4" },
+                    { "title": "双向精修", "desc": "槽位级原地补丁" },
+                    { "title": "多 Agent", "desc": "MCP + dsh 插件" }
+                  ]
+                },
+                {
+                  "weight": 5,
+                  "type": "svg_diagram",
+                  "panel_title": "主题感知自定义 SVG 闭环图",
+                  "panel_icon": "loop",
+                  "svg": "<svg viewBox=\"0 0 640 340\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"24\" y=\"36\" width=\"170\" height=\"86\" rx=\"14\" fill=\"{{subcard_bg}}\" stroke=\"{{primary}}\" stroke-width=\"2.5\"/><text x=\"109\" y=\"75\" text-anchor=\"middle\" font-size=\"20\" font-weight=\"700\" fill=\"{{title}}\">自然语言需求</text><text x=\"109\" y=\"102\" text-anchor=\"middle\" font-size=\"14\" fill=\"{{muted}}\">文档 / 参考图 / 讲稿</text><rect x=\"235\" y=\"36\" width=\"170\" height=\"86\" rx=\"14\" fill=\"{{subcard_bg}}\" stroke=\"{{warm}}\" stroke-width=\"2.5\"/><text x=\"320\" y=\"75\" text-anchor=\"middle\" font-size=\"20\" font-weight=\"700\" fill=\"{{title}}\">Bento 树编排</text><text x=\"320\" y=\"102\" text-anchor=\"middle\" font-size=\"14\" fill=\"{{muted}}\">行列权重 + 原子积木</text><rect x=\"446\" y=\"36\" width=\"170\" height=\"86\" rx=\"14\" fill=\"{{subcard_bg}}\" stroke=\"{{success}}\" stroke-width=\"2.5\"/><text x=\"531\" y=\"75\" text-anchor=\"middle\" font-size=\"20\" font-weight=\"700\" fill=\"{{title}}\">双轨渲染验收</text><text x=\"531\" y=\"102\" text-anchor=\"middle\" font-size=\"14\" fill=\"{{muted}}\">PPTX / 4K / DOM QA</text><line x1=\"194\" y1=\"79\" x2=\"235\" y2=\"79\" stroke=\"{{primary}}\" stroke-width=\"3\"/><line x1=\"405\" y1=\"79\" x2=\"446\" y2=\"79\" stroke=\"{{warm}}\" stroke-width=\"3\"/><rect x=\"64\" y=\"200\" width=\"512\" height=\"92\" rx=\"16\" fill=\"{{subcard_bg}}\" stroke=\"{{primary}}\" stroke-width=\"2.2\"/><text x=\"320\" y=\"238\" text-anchor=\"middle\" font-size=\"21\" font-weight=\"700\" fill=\"{{primary}}\">人类 WPS / PPT 精修 ↔ AI 槽位级更新</text><text x=\"320\" y=\"268\" text-anchor=\"middle\" font-size=\"15\" fill=\"{{body}}\">支持 inspect-slots / patch-text / rebuild-slide 双向闭环</text><line x1=\"531\" y1=\"122\" x2=\"531\" y2=\"200\" stroke=\"{{success}}\" stroke-width=\"2.5\"/><line x1=\"109\" y1=\"200\" x2=\"109\" y2=\"122\" stroke=\"{{primary}}\" stroke-width=\"2.5\"/></svg>"
+                }
+              ]
+            },
+            {
+              "weight": 3.6,
+              "type": "diagram",
+              "kind": "timeline",
+              "panel_title": "四阶段落地节奏（Timeline 原子积木）",
+              "panel_icon": "clock",
+              "items": [
+                { "stage": "Phase 1 · W1", "title": "品牌包提取", "desc": "init-brand 自动绑定现有规范" },
+                { "stage": "Phase 2 · W2", "title": "积木首稿", "desc": "自然语言秒出双轨初稿" },
+                { "stage": "Phase 3 · W3", "title": "人机精修", "desc": "WPS 微调 + AI 原地改字" },
+                { "stage": "Phase 4 · W4", "title": "视频衍生", "desc": "同源一键输出 4K 汇报视频" }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

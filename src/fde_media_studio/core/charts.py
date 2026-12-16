@@ -283,6 +283,69 @@ def _render_bar(spec: Dict[str, Any], w_in: float, h_in: float, accent: str, dar
     return buf.getvalue()
 
 
+def _render_line_trend(spec: Dict[str, Any], w_in: float, h_in: float, accent: str, dark: bool) -> bytes:
+    fp = _get_cjk_font()
+    fg = "#EEF2F7" if dark else "#1E293B"
+    fig, ax = plt.subplots(figsize=(w_in, h_in), dpi=300)
+    fig.patch.set_alpha(0.0)
+    ax.patch.set_alpha(0.0)
+
+    x_labels = spec.get("x_labels", ["Q1", "Q2", "Q3", "Q4"])
+    xs = list(range(len(x_labels)))
+    series_list = spec.get("series") or [
+        {"name": "基线", "values": [42, 48, 53, 58]},
+        {"name": "优化后", "values": [45, 64, 79, 93]},
+    ]
+    palette = [f"#{accent.lstrip('#')}", "#0D9488", "#F97316", "#64748B", "#8B5CF6"]
+
+    all_vals: List[float] = []
+    for idx, s in enumerate(series_list):
+        vals = s.get("values", [])
+        if not vals:
+            continue
+        all_vals.extend(vals)
+        col = s.get("color") or palette[idx % len(palette)]
+        if col and not col.startswith("#"):
+            col = f"#{col}"
+        ax.plot(
+            xs[: len(vals)], vals,
+            marker="o", linewidth=2.4, markersize=5.5,
+            color=col, label=_fmt_chem(s.get("name", f"S{idx+1}")), zorder=3,
+        )
+        if spec.get("show_values", True):
+            for xi, yi in zip(xs[: len(vals)], vals):
+                ax.annotate(
+                    f"{yi}{spec.get('unit', '')}",
+                    (xi, yi), textcoords="offset points", xytext=(0, 6),
+                    ha="center", fontproperties=fp, fontsize=7.5, color=fg,
+                )
+
+    ax.grid(axis="y", linestyle="--", alpha=0.28, color="#94A3B8", zorder=0)
+    ax.set_xticks(xs)
+    ax.set_xticklabels([_fmt_chem(str(x)) for x in x_labels], fontproperties=fp, fontsize=8.5, color=fg)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.spines["left"].set_color(fg)
+    ax.spines["bottom"].set_color(fg)
+    ax.tick_params(axis="y", labelsize=8, colors=fg)
+    if spec.get("y_label"):
+        ax.set_ylabel(_fmt_chem(spec["y_label"]), fontproperties=fp, fontsize=8.5, color=fg)
+    if all_vals:
+        lo, hi = min(all_vals), max(all_vals)
+        pad = max((hi - lo) * 0.22, abs(hi) * 0.12, 1.0)
+        ax.set_ylim(max(0, lo - pad * 0.5) if lo >= 0 else lo - pad, hi + pad)
+    if len(series_list) > 1:
+        leg = ax.legend(frameon=False, prop=fp, fontsize=8, loc="upper left")
+        for t in leg.get_texts():
+            t.set_color(fg)
+
+    plt.tight_layout(pad=0.35)
+    buf = io.BytesIO()
+    fig.savefig(buf, format="png", dpi=300, transparent=True)
+    plt.close(fig)
+    return buf.getvalue()
+
+
 def render_scientific_chart(
     spec: Dict[str, Any],
     width_in: float = 3.6,
@@ -301,4 +364,6 @@ def render_scientific_chart(
         return _render_distribution(spec, width_in, height_in, accent, dark_mode)
     if kind == "bar_comparison":
         return _render_bar(spec, width_in, height_in, accent, dark_mode)
+    if kind == "line_trend":
+        return _render_line_trend(spec, width_in, height_in, accent, dark_mode)
     raise ValueError(f"Unsupported scientific chart kind: {kind}")

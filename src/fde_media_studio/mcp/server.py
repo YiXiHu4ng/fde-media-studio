@@ -201,8 +201,15 @@ def handle_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
             "targets": ["ppt-editable", "ppt-4k", "ppt-both", "ppt-video", "video-4k"],
             "themes": {k: {"label": v.label, "mode": v.mode} for k, v in all_t.items()},
             "layouts": sorted(LAYOUT_RENDERERS.keys()),
+            "compose_widgets": [
+                "card", "card_list", "kpi_strip", "flow_steps", "table",
+                "chart", "layers", "image_slot", "callout", "diagram", "svg_diagram",
+            ],
             "icons": list_icons(),
-            "scientific_charts": ["pareto_front", "ternary_heatmap", "process_window_contour", "distribution_curve", "bar_comparison"],
+            "scientific_charts": [
+                "pareto_front", "ternary_heatmap", "process_window_contour",
+                "distribution_curve", "bar_comparison", "line_trend",
+            ],
             "video_engine_themes": ["obsidian-gold", "ai4s-cobalt", "cobalt-tech-light", "engineering-slate-light"],
             "brand_pack": bctx.summary(),
         }

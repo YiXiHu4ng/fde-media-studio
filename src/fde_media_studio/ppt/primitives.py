@@ -541,7 +541,8 @@ def add_rounded_photo(
         ch = 0.24
         cx = x + (w - cw) / 2
         cy = y + h - ch - 0.06
-        cap = add_card(slide, cx, cy, cw, ch, bg="FFFFFF", border=theme.panel_border, border_pt=0.6, radius=0.45)
+        cap_bg = "0B1624" if theme.mode == "dark" else "FFFFFF"
+        cap = add_card(slide, cx, cy, cw, ch, bg=cap_bg, border=theme.panel_border, border_pt=0.6, radius=0.45)
         set_fill_alpha(cap, 90)
         set_text_frame(cap, caption, theme, size_pt=8.5, color_hex=theme.title_color, bold=True, align=PP_ALIGN.CENTER, auto_fit=False)
         set_slot_id(cap, slot_id)

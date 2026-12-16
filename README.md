@@ -20,12 +20,15 @@ From one `deck_spec.json` (or video project config), choose the deliverable you 
 
 ---
 
-## Built-in Slide Layouts (10 Templates)
+## Composable Bento Grid Engine (`L00_COMPOSE`) + 10 Presets
 
-Every layout is natively supported across `ppt-editable`, `ppt-4k`, and `ppt-video`:
+Instead of forcing every slide into rigid pre-enumerated templates, **FDE Media Studio** pairs a **recursive Bento Grid + Atomic Component Engine (`L00_COMPOSE`)** with **10 high-frequency macro presets (`L01`–`L10`)**. All of them compile natively to `ppt-editable`, `ppt-4k`, and `ppt-video`:
+
+- **`L00_COMPOSE` (Free-Form Bento Composition)**: Nest arbitrary `row` / `col` weighted splits (`flex` / exact inch solver) and place any of **11 atomic widgets** inside any cell — `card`, `card_list`, `kpi_strip`, `flow_steps`, `table`, `chart`, `layers`, `image_slot`, `callout`, `diagram` (`hub_spoke` / `matrix_2x2` / `funnel` / `timeline`), and `svg_diagram` (AI-authored inline vector SVG using `{{primary}}` / `{{title}}` theme tokens, parsed into native PPTX shapes + crisp 4K SVG).
 
 | Layout ID | Structure | Ideal Use Case |
 |---|---|---|
+| **`L00_COMPOSE`** | **Arbitrary nested `row`/`col` Bento Grid + 11 atomic widgets** | **Any custom layout described in natural language or cloned from a reference slide** |
 | `L01_COVER` | Executive typography + optical geometric accent band | Title slide & proposal cover |
 | `L02_PROCESS_SPOTLIGHT` | Horizontal multi-step process chain + spotlight callouts/braces + side pain-point cards | Industrial / R&D workflow & AI entry-point mapping |
 | `L03_HUB_AND_UI` | 3-column layout: data sources + radial hub-and-spoke knowledge diagram + UI mockup & apps | Knowledge base, RAG, & enterprise platform overview |
@@ -37,7 +40,7 @@ Every layout is natively supported across `ppt-editable`, `ppt-4k`, and `ppt-vid
 | `L09_NATIVE_TABLE` | Top summary KPI pills + clean zebra-striped table (true native PPTX table in `ppt-editable`) | Project schedules, milestones, & requirement alignment matrices |
 | `L10_TWO_COL_COMPARE` | Two side-by-side comparison panels with left accent stripes, badges, & footer tags | SaaS vs. Private deployment, single- vs. multi-objective contrast |
 
-Built-in visual primitives also include **31 unified 2px linear SVG icons** and **5 parametric Matplotlib scientific charts** (`pareto_front`, `ternary_heatmap`, `process_window_contour`, `distribution_curve`, `bar_comparison`).
+Built-in visual primitives also include **31 unified 2px linear SVG icons** and **6 parametric Matplotlib charts** (`pareto_front`, `ternary_heatmap`, `process_window_contour`, `distribution_curve`, `bar_comparison`, `line_trend`).
 
 ---
 

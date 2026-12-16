@@ -20,12 +20,15 @@
 
 ---
 
-## 内置幻灯片版式（10 套模板）
+## 自由积木排版引擎（`L00_COMPOSE`）+ 10 套高频预设
 
-全部 10 套版式在 `ppt-editable`、`ppt-4k` 与 `ppt-video` 中完全互通：
+为彻底摆脱「穷举整页模板」的局限，**FDE Media Studio** 采用 **「Bento 自由栅格 + 11 类原子积木引擎（`L00_COMPOSE`）」** 与 **「10 套高频一键预设（`L01`–`L10`）」** 双轨架构，全部支持 `ppt-editable`、`ppt-4k` 与 `ppt-video` 互通输出：
+
+- **`L00_COMPOSE`（自由 Bento 栅格组合引擎）**：支持任意多层嵌套 `row` / `col` 权重切分，在任意格子中自由拼装 **11 类原子积木**——`card`（要点卡片）、`card_list`（自动子卡列/网格）、`kpi_strip`（核心指标条）、`flow_steps`（横/纵向流程链）、`table`（原生可编辑表格）、`chart`（Matplotlib 数据图）、`layers`（分层架构）、`image_slot`（圆角配图/笔记本样机）、`callout`（高亮结论条）、`diagram`（辐射环 `hub_spoke` / 四象限 `matrix_2x2` / 漏斗 `funnel` / 时间轴 `timeline`）、以及 `svg_diagram`（允许 AI 用 `{{primary}}` / `{{title}}` 主题变量现场绘制自定义矢量拓扑图，同时编译为原生 PPT 形状与 4K 矢量 SVG）。
 
 | 版式 ID | 结构说明 | 适用页面 |
 |---|---|---|
+| **`L00_COMPOSE`** | **任意嵌套 `row`/`col` Bento 栅格 + 11 类原子积木** | **任意自然语言描述的新版式或参考图结构复刻（不依赖穷举模板）** |
 | `L01_COVER` | 高规格标题排版 + 右侧光学几何装饰带 | 封面页与提案扉页 |
 | `L02_PROCESS_SPOTLIGHT` | 横向多步工艺/流程图 + 高亮切入点标注/花括号 + 右侧痛点卡 | 工业流程、研发链路与关键痛点拆解 |
 | `L03_HUB_AND_UI` | 三栏布局：多源输入 + 中心辐射知识底座环 + 界面线框与应用列表 | 知识库、RAG 与企业智能平台总览 |
@@ -37,7 +40,7 @@
 | `L09_NATIVE_TABLE` | 顶部摘要药丸 + 斑马纹圆角表格（在 `ppt-editable` 中为原生 PPT 表格） | 项目排期表、里程碑与需求对齐清单 |
 | `L10_TWO_COL_COMPARE` | 双栏对比面板，带左侧语义色条、状态徽章与底部特性标签 | SaaS vs 私有化、单目标 vs 多目标等方案对比 |
 
-同时内置 **31 枚统一 2px 线性 SVG 图标** 与 **5 类参数化 Matplotlib 科学图表**（`pareto_front` 帕累托前沿、`ternary_heatmap` 三元相图热力图、`process_window_contour` 工艺窗口等高线、`distribution_curve` 分布曲线、`bar_comparison` 对比柱图）。
+同时内置 **31 枚统一 2px 线性 SVG 图标** 与 **6 类参数化 Matplotlib 科学/业务图表**（`pareto_front` 帕累托前沿、`ternary_heatmap` 三元相图热力图、`process_window_contour` 工艺窗口等高线、`distribution_curve` 分布曲线、`bar_comparison` 对比柱图、`line_trend` 多序列趋势折线图）。
 
 ---
 

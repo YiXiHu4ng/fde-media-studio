@@ -15,6 +15,7 @@ from fde_media_studio.core.charts import render_scientific_chart
 from fde_media_studio.core.icons import icon_to_svg
 from fde_media_studio.core.brand_pack import BrandContext, fonts_dir, load_brand_context
 from fde_media_studio.core.themes import ThemePreset
+from fde_media_studio.studio4k.compose_4k import render_compose_4k
 
 STUDIO_FONTS_DIR = fonts_dir()
 
@@ -246,8 +247,8 @@ html, body {{
 .photo-box img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
 .photo-cap {{
   position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
-  background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px);
-  border: 1px solid rgba(184, 204, 245, 0.9);
+  background: {"rgba(10, 19, 32, 0.88)" if theme.mode == "dark" else "rgba(255, 255, 255, 0.92)"}; backdrop-filter: blur(8px);
+  border: 1px solid {"rgba(67, 96, 132, 0.95)" if theme.mode == "dark" else "rgba(184, 204, 245, 0.9)"};
   padding: 4px 16px; border-radius: 999px;
   font-size: 15px; font-weight: 700; color: #{theme.title_color};
   white-space: nowrap;
@@ -344,112 +345,155 @@ def _panel_cap(title: str, icon: Optional[str], theme: ThemePreset) -> str:
 
 def _body_l02(data: Dict[str, Any], theme: ThemePreset, base_dir: Optional[Path]) -> str:
     steps = data.get("steps", [])
+    n = max(1, len(steps))
+    dark = theme.mode == "dark"
+    step_bg = (
+        f"linear-gradient(180deg,#{theme.subcard_bg},#{theme.subcard_bg_end})"
+        if dark else "linear-gradient(180deg,#F4F8FF,#E5F0FF)"
+    )
+    step_fallback_bg = (
+        f"radial-gradient(circle at 50% 45%,#{theme.panel_bg},#{theme.subcard_bg})"
+        if dark else "radial-gradient(circle at 50% 45%,#FFFFFF,#DCEAFF)"
+    )
     step_cards = []
     for idx, st in enumerate(steps):
         uri = img_data_uri(resolve_asset(st.get("photo"), base_dir))
         if uri:
             visual_top = f'<div style="height:126px;overflow:hidden;"><img src="{uri}" style="width:100%;height:100%;object-fit:cover;display:block;"/></div>'
         else:
-            # Tier-3 graceful vector-only tile when no photo is provided
             visual_top = (
                 f'<div style="height:126px;display:flex;align-items:center;justify-content:center;'
-                f'background:radial-gradient(circle at 50% 45%,#FFFFFF,#DCEAFF);">'
+                f'background:{step_fallback_bg};">'
                 f'{inline_icon(st.get("icon","gear"), theme.accent_primary, size=50, stroke=1.9)}</div>'
             )
         step_cards.append(
-            f'<div style="flex:1;min-width:0;background:linear-gradient(180deg,#F4F8FF,#E5F0FF);'
+            f'<div style="flex:1;min-width:0;background:{step_bg};'
             f'border:1.3px solid #{theme.subcard_border};border-radius:14px;overflow:hidden;'
             f'box-shadow:0 4px 12px rgba(13,59,199,0.08);display:flex;flex-direction:column;">'
             f'  {visual_top}'
-            f'  <div style="height:44px;display:flex;align-items:center;justify-content:center;font-size:19.5px;font-weight:800;color:#{theme.title_color};">{esc(st.get("label",""))}</div>'
+            f'  <div style="height:46px;display:flex;align-items:center;justify-content:center;font-size:19.5px;font-weight:800;color:#{theme.title_color};">{esc(st.get("label",""))}</div>'
             f'</div>'
         )
         if idx < len(steps) - 1:
-            step_cards.append(f'<div style="display:flex;align-items:center;margin-top:-20px;">{_svg_arrow(theme.accent_primary, "right", 20)}</div>')
+            step_cards.append(f'<div style="display:flex;align-items:center;flex-shrink:0;">{_svg_arrow(theme.accent_primary, "right", 20)}</div>')
 
-    # Branch steps (赤泥 -> 资源化利用)
+    # Data-driven spotlight callouts, positioned approximately over their step ranges.
+    callout_area = ""
+    if data.get("callouts"):
+        callout_html = []
+        for co in data.get("callouts", []):
+            s_idx = max(0, min(n - 1, int(co.get("start_step", 0))))
+            e_idx = max(s_idx, min(n - 1, int(co.get("end_step", s_idx))))
+            center = ((s_idx + e_idx + 1) / 2.0) / n * 100.0
+            span_pct = (e_idx - s_idx + 1) / n * 100.0
+            width_pct = min(50.0, max(26.0, span_pct - 2.0))
+            left_pct = max(0.4, min(99.6 - width_pct, center - width_pct / 2.0))
+            tier = int(co.get("tier", 0))
+            top_px = 4 if tier else 92
+            sub_html = (
+                f'<div class="callout-sub">{esc(co.get("subtitle",""))}</div>'
+                if co.get("subtitle") else ""
+            )
+            callout_html.append(
+                f'<div style="position:absolute;left:{left_pct:.2f}%;top:{top_px}px;width:{width_pct:.2f}%;'
+                f'display:flex;flex-direction:column;align-items:center;">'
+                f'  <div class="callout" style="width:100%;padding:8px 10px;">'
+                f'    <div class="callout-title">{esc(co.get("title",""))}</div>'
+                f'    {sub_html}'
+                f'  </div>'
+                f'  <svg width="100%" height="20" viewBox="0 0 100 20" preserveAspectRatio="none" fill="none" style="display:block;">'
+                f'    <path d="M2 1V8H98V1M50 8V18" stroke="#{theme.spotlight_border}" stroke-width="1.4" vector-effect="non-scaling-stroke" stroke-linecap="round"/>'
+                f'  </svg>'
+                f'</div>'
+            )
+        callout_area = (
+            '<div style="position:relative;height:196px;width:100%;flex-shrink:0;">'
+            + "".join(callout_html)
+            + "</div>"
+        )
+
+    # Lower branch row (e.g. data feedback / asset accumulation), data-driven.
+    b_steps = data.get("branch_steps", [])
     b_html = []
-    for idx, bs in enumerate(data.get("branch_steps", [])):
+    for idx, bs in enumerate(b_steps):
         uri = img_data_uri(resolve_asset(bs.get("photo"), base_dir))
+        if uri:
+            visual = f'<div style="height:88px;overflow:hidden;"><img src="{uri}" style="width:100%;height:100%;object-fit:cover;display:block;"/></div>'
+        else:
+            visual = (
+                f'<div style="height:88px;display:flex;align-items:center;justify-content:center;'
+                f'background:{step_fallback_bg};">{inline_icon(bs.get("icon","gear"), theme.accent_primary, size=38, stroke=1.9)}</div>'
+            )
         b_html.append(
-            f'<div style="width:196px;background:linear-gradient(180deg,#F4F8FF,#E5F0FF);'
+            f'<div style="width:196px;background:{step_bg};'
             f'border:1.3px solid #{theme.subcard_border};border-radius:13px;overflow:hidden;box-shadow:0 4px 10px rgba(13,59,199,0.07);">'
-            f'  <div style="height:88px;overflow:hidden;"><img src="{uri}" style="width:100%;height:100%;object-fit:cover;display:block;"/></div>'
+            f'  {visual}'
             f'  <div style="height:40px;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800;color:#{theme.title_color};">{esc(bs.get("label",""))}</div>'
             f'</div>'
         )
-        if idx < len(data.get("branch_steps", [])) - 1:
+        if idx < len(b_steps) - 1:
             b_html.append(_svg_arrow(theme.accent_primary, "right", 22))
 
-    # Pain points right panel
-    pains = "\n".join(_render_subcard(p, theme) for p in data.get("pain_points", []))
+    branch_callout = data.get("branch_callout") or {}
+    branch_row = ""
+    if b_steps:
+        branch_callout_html = ""
+        if branch_callout.get("title"):
+            branch_callout_html = (
+                '<svg width="38" height="114" viewBox="0 0 38 114" fill="none" style="flex-shrink:0;">'
+                f'<path d="M 4 6 C 18 6, 18 16, 18 26 L 18 44 C 18 52, 26 57, 34 57 C 26 57, 18 62, 18 70 L 18 88 C 18 98, 18 108, 4 108" stroke="#{theme.spotlight_border}" stroke-width="2.6" stroke-linecap="round"/>'
+                '</svg>'
+                f'<div class="callout" style="width:248px;padding:16px 18px;">'
+                f'  <div class="callout-title" style="font-size:19px;">{esc(branch_callout.get("title",""))}</div>'
+                '</div>'
+            )
+        branch_row = (
+            '<div style="display:flex;align-items:center;justify-content:center;gap:16px;padding-bottom:4px;">'
+            + "".join(b_html)
+            + branch_callout_html
+            + "</div>"
+        )
 
-    # Curved SVG connectors for Callout #2 -> 溶出, and recycle loop
-    disc = f'<div style="position:absolute;top:12px;right:20px;font-size:14px;color:#{theme.muted_text};">{esc(data.get("disclaimer",""))}</div>' if data.get("disclaimer") else ""
+    # Data reflow / recycle label.
+    recycle_label = data.get("recycle_label", "")
+    recycle_row = ""
+    if recycle_label:
+        font_size = 14.5 if len(str(recycle_label)) <= 18 else 12.8
+        recycle_row = (
+            '<div style="display:flex;align-items:center;justify-content:center;gap:14px;padding:2px 0;flex-shrink:0;">'
+            '<svg width="520" height="36" viewBox="0 0 520 36" fill="none">'
+            f'  <path d="M 465 2 L 465 18 Q 465 24 457 24 L 68 24 Q 60 24 60 18 L 60 6" stroke="#{theme.accent_primary}" stroke-width="2.2" fill="none"/>'
+            f'  <path d="M 54 12 L 60 4 L 66 12" stroke="#{theme.accent_primary}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
+            f'  <rect x="118" y="6" width="286" height="28" rx="14" fill="#{theme.pill_blue_bg}" stroke="#{theme.subcard_border}" stroke-width="1.2"/>'
+            f'  <text x="261" y="25" text-anchor="middle" fill="#{theme.title_color}" font-size="{font_size}" font-weight="700" font-family="StudioSans">{esc(recycle_label)}</text>'
+            '</svg>'
+            '</div>'
+        )
+
+    pains = "\n".join(_render_subcard(p, theme) for p in data.get("pain_points", []))
+    disc = (
+        f'<div style="position:absolute;top:12px;right:20px;font-size:14px;color:#{theme.muted_text};">{esc(data.get("disclaimer",""))}</div>'
+        if data.get("disclaimer") else ""
+    )
 
     return f"""
 <div class="panel" style="flex: 67.5;">
   {_panel_cap(data.get("left_title", ""), data.get("left_icon", "factory"), theme)}
-  <div class="panel-body" style="padding:18px 22px;justify-content:space-between;">
+  <div class="panel-body" style="padding:16px 20px 12px 20px;justify-content:space-between;gap:8px;">
     {disc}
-    <!-- Top Red Spotlight Callouts (positioned precisely over 7-step grid) -->
-    <div style="position:relative;height:184px;width:100%;">
-      <!-- Callout 2 (upper, shifted cleanly right of Callout 1 with curved red arrow to step 3 溶出) -->
-      <div class="callout" style="position:absolute;left:280px;top:4px;width:300px;">
-        <div class="callout-title">② 功能助剂智能设计</div>
-        <div class="callout-sub">循环母液 / 杂质控制</div>
-      </div>
-      <!-- Smooth curved red arrow from Callout 2 right-bottom into 溶出 without touching Callout 1 -->
-      <svg width="80" height="106" viewBox="0 0 80 106" fill="none" style="position:absolute;left:420px;top:76px;pointer-events:none;z-index:3;">
-        <path d="M 38 2 C 42 42, 32 68, 12 98" stroke="#{theme.spotlight_border}" stroke-width="2.6" stroke-linecap="round"/>
-        <path d="M 8 86 L 12 98 L 24 94" stroke="#{theme.spotlight_border}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-
-      <!-- Callout 1 over 配矿+溶出 -->
-      <div class="callout" style="position:absolute;left:134px;top:88px;width:278px;">
-        <div class="callout-title">① 智能配矿与溶出优化</div>
-      </div>
-      <div style="position:absolute;left:148px;top:144px;">{_svg_brace_h(250, 32, theme.spotlight_border, "up")}</div>
-
-      <!-- Callout 3 over 种分+焙烧 -->
-      <div class="callout" style="position:absolute;left:670px;top:88px;width:270px;">
-        <div class="callout-title">③ 种分与质量预测</div>
-      </div>
-      <div style="position:absolute;left:682px;top:144px;">{_svg_brace_h(246, 32, theme.spotlight_border, "up")}</div>
-    </div>
-
-    <!-- 7-Step Main Industrial Process Row -->
-    <div style="display:flex;align-items:center;gap:8px;width:100%;">
+    {callout_area}
+    <div style="display:flex;align-items:center;gap:6px;width:100%;">
       {''.join(step_cards)}
     </div>
-
-    <!-- Recycle Loop Banner + Subtle Flow Line -->
-    <div style="display:flex;align-items:center;justify-content:center;gap:14px;padding:2px 0;">
-      <svg width="520" height="36" viewBox="0 0 520 36" fill="none">
-        <path d="M 465 2 L 465 18 Q 465 24 457 24 L 68 24 Q 60 24 60 18 L 60 6" stroke="#{theme.accent_primary}" stroke-width="2.2" fill="none"/>
-        <path d="M 54 12 L 60 4 L 66 12" stroke="#{theme.accent_primary}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-        <rect x="118" y="6" width="286" height="28" rx="14" fill="#{theme.pill_blue_bg}" stroke="#{theme.subcard_border}" stroke-width="1.2"/>
-        <text x="261" y="25" text-anchor="middle" fill="#{theme.title_color}" font-size="14.5" font-weight="700" font-family="StudioSans">循环回用  ←  蒸发浓缩  ←  种分母液</text>
-      </svg>
-    </div>
-
-    <!-- Lower Red Mud Branch + Callout 4 -->
-    <div style="display:flex;align-items:center;justify-content:center;gap:16px;padding-bottom:6px;">
-      {''.join(b_html)}
-      <svg width="38" height="114" viewBox="0 0 38 114" fill="none">
-        <path d="M 4 6 C 18 6, 18 16, 18 26 L 18 44 C 18 52, 26 57, 34 57 C 26 57, 18 62, 18 70 L 18 88 C 18 98, 18 108, 4 108" stroke="#{theme.spotlight_border}" stroke-width="2.6" stroke-linecap="round"/>
-      </svg>
-      <div class="callout" style="width:248px;padding:16px 18px;">
-        <div class="callout-title" style="font-size:19px;">{esc(data.get("branch_callout",{}).get("title",""))}</div>
-      </div>
-    </div>
+    {recycle_row}
+    {branch_row}
   </div>
 </div>
 
 <div class="panel" style="flex: 32.5;">
   {_panel_cap(data.get("right_title", ""), data.get("right_icon", "target"), theme)}
   <div class="panel-body" style="padding:20px;">
-    <div class="stack-fill" style="gap:18px;">{pains}</div>
+    <div class="stack-fill" style="gap:14px;">{pains}</div>
   </div>
 </div>
 """
@@ -468,6 +512,15 @@ def _body_l03(data: Dict[str, Any], theme: ThemePreset, base_dir: Optional[Path]
             lp_html = f'<div class="photo-box" style="height:140px;display:flex;align-items:center;justify-content:center;background:#{theme.subcard_bg};border:1.5px dashed #{theme.divider_color};color:#{theme.muted_text};font-size:15px;padding:12px;text-align:center;">[待生成无字配图：{esc(l_photo.get("caption") or l_photo.get("photo_prompt","")[:28])}]</div>'
 
     # Col 2: Hub-and-Spoke Knowledge Base
+    dark = theme.mode == "dark"
+    badge_bg = theme.panel_bg if dark else "fff"
+    halos = ("rgba(72,118,170,0.16)", "rgba(96,154,204,0.16)") if dark else ("rgba(219,234,254,0.30)", "rgba(219,234,254,0.35)")
+    core_bg = ("radial-gradient(circle at 35% 30%, #1A3552 0%, #0D1D30 68%, #091522 100%)" if dark else "radial-gradient(circle at 35% 30%, #FFFFFF 0%, #E0ECFF 68%, #C9DEFF 100%)")
+    core_border = theme.panel_border if dark else "FFFFFF"
+    screen_bg = theme.panel_bg if dark else "FFFFFF"
+    bubble_bg = theme.subcard_bg if dark else "EEF2F8"
+    base_top = "#41556B" if dark else "#CBD5E1"
+    base_bottom = "#1E2D3E" if dark else "#94A3B8"
     hub_cards = data.get("hub_cards", [])[:4]
     positions = [
         "top:28px;left:12px;",
@@ -483,7 +536,7 @@ def _body_l03(data: Dict[str, Any], theme: ThemePreset, base_dir: Optional[Path]
             f'border:1.3px solid #{theme.subcard_border};border-radius:18px;'
             f'box-shadow:0 6px 18px rgba(13,59,199,0.07);'
             f'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:18px 14px;text-align:center;">'
-            f'  <div style="width:52px;height:52px;border-radius:50%;background:#fff;border:1.3px solid #{theme.subcard_border};'
+            f'  <div style="width:52px;height:52px;border-radius:50%;background:#{badge_bg};border:1.3px solid #{theme.subcard_border};'
             f'  display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(13,59,199,0.08);margin-bottom:2px;">'
             f'    {inline_icon(hc.get("icon","layers"), theme.accent_primary, size=28, stroke=2.0)}'
             f'  </div>'
@@ -520,14 +573,14 @@ def _body_l03(data: Dict[str, Any], theme: ThemePreset, base_dir: Optional[Path]
   <div class="panel-body" style="position:relative;">
     <!-- Concentric Halo SVG -->
     <svg width="100%" height="100%" viewBox="0 0 600 620" style="position:absolute;inset:0;pointer-events:none;">
-      <circle cx="300" cy="316" r="196" fill="rgba(219,234,254,0.30)" stroke="#{theme.divider_color}" stroke-width="2.5"/>
-      <circle cx="300" cy="316" r="152" fill="rgba(219,234,254,0.35)" stroke="rgba(147,197,253,0.65)" stroke-width="1.5" stroke-dasharray="6 5"/>
+      <circle cx="300" cy="316" r="196" fill="{halos[0]}" stroke="#{theme.divider_color}" stroke-width="2.5"/>
+      <circle cx="300" cy="316" r="152" fill="{halos[1]}" stroke="#{theme.accent_primary}" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="6 5"/>
     </svg>
     {''.join(quads)}
     <!-- Center Core Circle -->
     <div style="position:absolute;left:50%;top:51%;transform:translate(-50%,-50%);width:222px;height:222px;border-radius:50%;
-      background:radial-gradient(circle at 35% 30%, #FFFFFF 0%, #E0ECFF 68%, #C9DEFF 100%);
-      border:5px solid #FFFFFF; box-shadow:0 14px 32px rgba(13,59,199,0.18), 0 0 0 1.5px #{theme.subcard_border};
+      background:{core_bg};
+      border:5px solid #{core_border}; box-shadow:0 14px 32px rgba(13,59,199,0.18), 0 0 0 1.5px #{theme.subcard_border};
       display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;">
       {inline_icon(data.get("hub_center_icon","database"), theme.accent_primary, size=52, stroke=2.0)}
       <div style="font-size:24px;font-weight:800;color:#{theme.title_color};line-height:1.25;">{esc(data.get("hub_center_title",""))}</div>
@@ -542,7 +595,7 @@ def _body_l03(data: Dict[str, Any], theme: ThemePreset, base_dir: Optional[Path]
     <div style="display:flex;flex-direction:column;align-items:center;padding:8px 0 4px 0;">
       <div style="width:420px;height:236px;background:#1E293B;border-radius:14px 14px 4px 4px;padding:11px;
         box-shadow:0 12px 26px rgba(15,23,42,0.18);display:flex;">
-        <div style="flex:1;background:#FFFFFF;border-radius:6px;display:flex;overflow:hidden;">
+        <div style="flex:1;background:#{screen_bg};border-radius:6px;display:flex;overflow:hidden;">
           <div style="width:94px;background:linear-gradient(180deg,#648CF5,#4D74E8);padding:18px 12px;display:flex;flex-direction:column;gap:11px;">
             <div style="height:8px;border-radius:4px;background:rgba(255,255,255,0.82);width:85%;"></div>
             <div style="height:8px;border-radius:4px;background:rgba(255,255,255,0.58);width:72%;"></div>
@@ -555,7 +608,7 @@ def _body_l03(data: Dict[str, Any], theme: ThemePreset, base_dir: Optional[Path]
               <span>{esc(data.get("mockup_title","智能问答"))}</span>
             </div>
             <div style="display:flex;flex-direction:column;gap:10px;">
-              <div style="align-self:flex-start;width:66%;height:26px;border-radius:10px;background:#EEF2F8;"></div>
+              <div style="align-self:flex-start;width:66%;height:26px;border-radius:10px;background:#{bubble_bg};"></div>
               <div style="align-self:flex-end;width:74%;height:38px;border-radius:10px;background:linear-gradient(90deg,#5C85F2,#3B66E5);padding:8px 12px;display:flex;flex-direction:column;gap:6px;">
                 <div style="height:4px;border-radius:2px;background:rgba(255,255,255,0.85);width:92%;"></div>
                 <div style="height:4px;border-radius:2px;background:rgba(255,255,255,0.65);width:68%;"></div>
@@ -567,7 +620,7 @@ def _body_l03(data: Dict[str, Any], theme: ThemePreset, base_dir: Optional[Path]
           </div>
         </div>
       </div>
-      <div style="width:486px;height:14px;background:linear-gradient(180deg,#CBD5E1,#94A3B8);border-radius:2px 2px 10px 10px;"></div>
+      <div style="width:486px;height:14px;background:linear-gradient(180deg,{base_top},{base_bottom});border-radius:2px 2px 10px 10px;"></div>
     </div>
 
     <div style="display:flex;flex-direction:column;gap:11px;">
@@ -634,7 +687,7 @@ def _body_l04(data: Dict[str, Any], theme: ThemePreset, base_dir: Optional[Path]
         for vp in data.get("visual_panels", []):
             uri = img_data_uri(resolve_asset(vp.get("path"), base_dir))
             v_cards.append(
-                f'<div style="flex:1;background:#fff;border:1.25px solid #{theme.subcard_border};border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:8px;min-width:0;">'
+                f'<div style="flex:1;background:#{theme.panel_bg if theme.mode == "dark" else "fff"};border:1.25px solid #{theme.subcard_border};border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:8px;min-width:0;">'
                 f'  <div style="flex:1;border-radius:10px;overflow:hidden;min-height:0;"><img src="{uri}" style="width:100%;height:100%;object-fit:cover;display:block;"/></div>'
                 f'  <div style="text-align:center;font-size:15px;font-weight:700;color:#{theme.title_color};">{esc(vp.get("caption",""))}</div>'
                 f'</div>'
@@ -668,7 +721,7 @@ def _body_l04(data: Dict[str, Any], theme: ThemePreset, base_dir: Optional[Path]
         for idx, stg in enumerate(stages):
             estages.append(
                 f'<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:12px;">'
-                f'  <div style="width:118px;height:118px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#DCEAFF 75%,#C4DBFF);'
+                f'  <div style="width:118px;height:118px;border-radius:50%;background:{"radial-gradient(circle at 35% 30%,#1A3552,#0D1D30 75%,#091522)" if theme.mode == "dark" else "radial-gradient(circle at 35% 30%,#fff,#DCEAFF 75%,#C4DBFF)"};'
                 f'  border:1.5px solid #{theme.subcard_border};box-shadow:0 8px 18px rgba(13,59,199,0.10);display:flex;align-items:center;justify-content:center;">'
                 f'    {inline_icon(stg.get("icon","crystal"), theme.accent_primary, size=48)}'
                 f'  </div>'
@@ -685,7 +738,7 @@ def _body_l04(data: Dict[str, Any], theme: ThemePreset, base_dir: Optional[Path]
         )
         binp = data.get("bottom_input", {})
         intags = "".join(
-            f'<div style="flex:1;background:#fff;border:1.1px solid #{theme.subcard_border};border-radius:10px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;">'
+            f'<div style="flex:1;background:#{theme.subcard_bg if theme.mode == "dark" else "fff"};border:1.1px solid #{theme.subcard_border};border-radius:10px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;">'
             f'{inline_icon(tg.get("icon","sliders"), theme.accent_primary, size=32)}'
             f'<span style="font-size:17px;font-weight:800;color:#{theme.title_color};">{esc(tg.get("label",""))}</span></div>'
             for tg in binp.get("items", [])
@@ -1332,9 +1385,22 @@ def build_slide_html(slide_spec: Dict[str, Any], meta: Dict[str, Any], page_num:
     layout = slide_spec["layout"]
     data = slide_spec.get("data", {})
 
-    if layout == "L01_COVER":
+    if layout == "L00_COMPOSE":
+        body = render_compose_4k(
+            data, theme, base_dir,
+            helpers={
+                "esc": esc,
+                "inline_icon": inline_icon,
+                "panel_cap": _panel_cap,
+                "svg_arrow": _svg_arrow,
+                "resolve_asset": resolve_asset,
+                "img_data_uri": img_data_uri,
+                "bytes_data_uri": bytes_data_uri,
+            },
+        )
+    elif layout == "L01_COVER":
         return _body_l01_cover(slide_spec, theme, base_dir)
-    if layout == "L02_PROCESS_SPOTLIGHT":
+    elif layout == "L02_PROCESS_SPOTLIGHT":
         body = _body_l02(data, theme, base_dir)
     elif layout == "L03_HUB_AND_UI":
         body = _body_l03(data, theme, base_dir)

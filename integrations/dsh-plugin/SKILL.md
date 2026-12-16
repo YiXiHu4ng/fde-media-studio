@@ -27,7 +27,11 @@ description: Unified presentation and 4K video production skill generating nativ
 
 ## 2. Author Structured `deck_spec.json` & Photo Slot Policy
 
-1. Choose from the 10 built-in layouts (`L01_COVER`, `L02_PROCESS_SPOTLIGHT`, `L03_HUB_AND_UI`, `L04_THREE_COL_SCIENCE`, `L05_LAYERED_CLOSED_LOOP`, `L06_CARD_MATRIX`, `L07_CASE_STUDY`, `L08_ROADMAP_DELIVERABLES`, `L09_NATIVE_TABLE`, `L10_TWO_COL_COMPARE`), 31 linear SVG icons, and 5 Matplotlib scientific charts.
+1. **Prefer `L00_COMPOSE` (Bento Grid + 11 Atomic Widgets) whenever a slide needs a custom or bespoke layout** instead of forcing content into a rigid template:
+   - Nest `{"type": "row"|"col", "weight": N, "children": [...]}` freely.
+   - Place any of the 11 atomic widgets inside leaf cells: `card`, `card_list`, `kpi_strip`, `flow_steps`, `table`, `chart` (`bar_comparison`, `line_trend`, `pareto_front`, `ternary_heatmap`, `process_window_contour`, `distribution_curve`), `layers`, `image_slot`, `callout`, `diagram` (`hub_spoke`, `matrix_2x2`, `funnel`, `timeline`), and `svg_diagram` (custom inline `<svg>` using `{{primary}}`, `{{secondary}}`, `{{title}}`, `{{body}}`, `{{subcard_bg}}`, `{{border}}`, `{{warm}}`, `{{success}}`, `{{danger}}`).
+   - Keep leaf widget count <= 8 per slide and nesting depth <= 4 for clean spacing.
+2. For standard high-frequency archetypes, you may also use the 10 macro presets (`L01_COVER`, `L02_PROCESS_SPOTLIGHT`, `L03_HUB_AND_UI`, `L04_THREE_COL_SCIENCE`, `L05_LAYERED_CLOSED_LOOP`, `L06_CARD_MATRIX`, `L07_CASE_STUDY`, `L08_ROADMAP_DELIVERABLES`, `L09_NATIVE_TABLE`, `L10_TWO_COL_COMPARE`), 31 linear SVG icons, and 6 Matplotlib charts.
 2. **Never use image-generation models to render full slides with text.** For small photo frames, follow the 3-tier policy:
    - Tier 1: Real photos or `<style_dir>/photos/` library;
    - Tier 2: Missing photo slots -> call `fms_list_photo_slots` to obtain enforced `NO text / NO labels / NO frames` prompts for localized visual generation;

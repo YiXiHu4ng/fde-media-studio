@@ -31,6 +31,7 @@
           "layout": {
             "type": "string",
             "enum": [
+              "L00_COMPOSE",
               "L01_COVER",
               "L02_PROCESS_SPOTLIGHT",
               "L03_HUB_AND_UI",
