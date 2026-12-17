@@ -482,7 +482,7 @@ def add_pill_tag(
     set_text_frame(
         sh, text, theme, size_pt=size_pt, color_hex=text_color or theme.pill_blue_text,
         bold=bold, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
-        margin_lr_in=0.05, margin_tb_in=0.01,
+        margin_lr_in=0.04, margin_tb_in=0.0, auto_fit=True, min_pt=6.5,
     )
     set_slot_id(sh, slot_id)
     return sh

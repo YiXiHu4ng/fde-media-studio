@@ -84,6 +84,15 @@ def _open_panel_if_titled(
     return x, y, w, h
 
 
+def _cjk_units(text: str) -> float:
+    return sum(1.0 if ord(ch) > 127 else 0.58 for ch in str(text or ""))
+
+
+def _pill_width(text: str, size_pt: float) -> float:
+    # Conservative width estimate for PowerPoint / WPS single-line pill rendering
+    return max(0.46, _cjk_units(text) * (size_pt / 72.0) * 1.32 + 0.24)
+
+
 def _render_card(slide, node: Dict[str, Any], box: Tuple[float, float, float, float], theme: ThemePreset, sp: str) -> None:
     x, y, w, h = box
     tone = resolve_tone_colors(node.get("tone"), theme)
@@ -104,37 +113,50 @@ def _render_card(slide, node: Dict[str, Any], box: Tuple[float, float, float, fl
         ix, iy, iw, ih = x + 0.16, y + 0.12, max(0.2, w - 0.28), max(0.2, h - 0.24)
 
     cy = iy
-    # Header row: icon / badge / title
+    # Header row: icon / badge / title (auto-stack badge above title if card is narrow or badge is wide)
     title = node.get("title", "")
     badge = node.get("badge", "")
     icon = node.get("icon")
     if title or badge or icon:
-        hdr_h = min(0.36, max(0.26, ih * 0.22))
+        badge_pt = 7.8
+        need_bw = _pill_width(str(badge), badge_pt) if badge else 0.0
+        stack_badge = bool(badge) and (need_bw > iw * 0.38 or iw < 3.1)
+
+        if stack_badge:
+            pbw = min(iw, need_bw)
+            add_pill_tag(
+                slide, ix, cy, pbw, 0.23, str(badge), theme,
+                bg=tone["pill_bg"], text_color=tone["pill_text"], size_pt=badge_pt,
+                slot_id=f"{sp}:badge",
+            )
+            cy += 0.27
+
+        hdr_h = min(0.34, max(0.24, ih * 0.20))
         tx = ix
         if icon:
-            isz = min(0.24, hdr_h * 0.8)
+            isz = min(0.20, hdr_h * 0.72)
             add_icon_dual_blip(slide, icon, tx, cy + (hdr_h - isz) / 2, isz, tone["accent"])
-            tx += isz + 0.08
+            tx += isz + 0.07
         bw = 0.0
-        if badge:
-            bw = min(iw * 0.36, max(0.75, len(str(badge)) * 0.11 + 0.26))
+        if badge and not stack_badge:
+            bw = min(iw * 0.42, need_bw)
             add_pill_tag(
-                slide, ix + iw - bw, cy + 0.02, bw, hdr_h - 0.04, str(badge), theme,
-                bg=tone["pill_bg"], text_color=tone["pill_text"], size_pt=9.5,
+                slide, ix + iw - bw, cy + (hdr_h - 0.23) / 2, bw, 0.23, str(badge), theme,
+                bg=tone["pill_bg"], text_color=tone["pill_text"], size_pt=badge_pt,
                 slot_id=f"{sp}:badge",
             )
             bw += 0.08
         if title:
             add_text_box(
                 slide, tx, cy, max(0.4, ix + iw - bw - tx), hdr_h,
-                title, theme, size_pt=13.5, color_hex=theme.title_color, bold=True,
-                valign=MSO_ANCHOR.MIDDLE, slot_id=f"{sp}:title", min_pt=10.5,
+                title, theme, size_pt=12.0, color_hex=theme.title_color, bold=True,
+                valign=MSO_ANCHOR.MIDDLE, slot_id=f"{sp}:title", min_pt=9.5,
             )
-        cy += hdr_h + 0.08
+        cy += hdr_h + 0.06
 
     # Optional footer tags reserved at bottom
     tags = node.get("tags") or []
-    foot_h = 0.30 if tags else 0.0
+    foot_h = 0.28 if tags else 0.0
     rem_h = max(0.2, iy + ih - cy - foot_h)
 
     body = node.get("body") or node.get("desc") or ""
@@ -150,23 +172,23 @@ def _render_card(slide, node: Dict[str, Any], box: Tuple[float, float, float, fl
     if lines:
         add_text_box(
             slide, ix, cy, iw, rem_h,
-            "\n".join(lines), theme, size_pt=11.0, color_hex=theme.body_text,
-            valign=MSO_ANCHOR.TOP, line_spacing=1.28, slot_id=f"{sp}:body", min_pt=8.8,
+            "\n".join(lines), theme, size_pt=9.8, color_hex=theme.body_text,
+            valign=MSO_ANCHOR.TOP, line_spacing=1.24, slot_id=f"{sp}:body", min_pt=8.0,
         )
 
     if tags:
-        ty = iy + ih - 0.26
+        ty = iy + ih - 0.24
         tx = ix
         for tidx, tg in enumerate(tags[:5]):
-            tw = min(iw * 0.32, max(0.72, len(str(tg)) * 0.10 + 0.24))
+            tw = min(iw * 0.42, _pill_width(str(tg), 7.8))
             if tx + tw > ix + iw + 0.02:
                 break
             add_pill_tag(
-                slide, tx, ty, tw, 0.24, str(tg), theme,
-                bg=tone["pill_bg"], text_color=tone["pill_text"], size_pt=8.5,
+                slide, tx, ty, tw, 0.22, str(tg), theme,
+                bg=tone["pill_bg"], text_color=tone["pill_text"], size_pt=7.8,
                 slot_id=f"{sp}:tag_{tidx}",
             )
-            tx += tw + 0.08
+            tx += tw + 0.07
 
 
 def _render_card_list(slide, node: Dict[str, Any], box: Tuple[float, float, float, float], theme: ThemePreset, sp: str) -> None:
@@ -226,29 +248,55 @@ def _draw_subcard(slide, it: Any, x: float, y: float, w: float, h: float, theme:
     title = it.get("title", "")
     desc = it.get("desc") or it.get("body") or ""
     badge = it.get("badge") or it.get("tag")
-    title_h = min(0.30, h * (0.42 if desc else 0.85))
-    bw = 0.0
-    if badge:
-        bw = min(tw * 0.35, max(0.55, len(str(badge)) * 0.10 + 0.22))
+    icon = it.get("icon")
+
+    cy = y + 0.07
+    badge_pt = 7.6
+    need_bw = _pill_width(str(badge), badge_pt) if badge else 0.0
+    # Stack badge on its own top row whenever card is narrow or badge would squeeze the title
+    stack_badge = bool(badge) and (need_bw > tw * 0.36 or w < 3.4)
+
+    if stack_badge:
+        pbw = min(tw, need_bw)
         add_pill_tag(
-            slide, x + w - bw - 0.08, y + 0.07, bw, 0.22, str(badge), theme,
-            bg=tone["pill_bg"], text_color=tone["pill_text"], size_pt=8.5,
+            slide, tx, cy, pbw, 0.22, str(badge), theme,
+            bg=tone["pill_bg"], text_color=tone["pill_text"], size_pt=badge_pt,
+            slot_id=f"{sp}:badge",
+        )
+        cy += 0.26
+
+    avail_after_badge = max(0.28, (y + h - 0.06) - cy)
+    title_h = min(0.30, avail_after_badge * (0.36 if desc else 0.90))
+    bw = 0.0
+    if badge and not stack_badge:
+        bw = min(tw * 0.40, need_bw)
+        add_pill_tag(
+            slide, x + w - bw - 0.08, cy + max(0.0, (title_h - 0.21) / 2), bw, 0.21, str(badge), theme,
+            bg=tone["pill_bg"], text_color=tone["pill_text"], size_pt=badge_pt,
             slot_id=f"{sp}:badge",
         )
         bw += 0.06
+
+    ttx = tx
+    if icon and w >= 1.8:
+        isz = min(0.18, title_h * 0.72)
+        add_icon_dual_blip(slide, icon, ttx, cy + max(0.0, (title_h - isz) / 2), isz, tone["accent"])
+        ttx += isz + 0.06
+
     if title:
         add_text_box(
-            slide, tx, y + 0.06, max(0.3, tw - bw), title_h,
-            title, theme, size_pt=11.5, color_hex=theme.title_color, bold=True,
+            slide, ttx, cy, max(0.3, (tx + tw - bw) - ttx), title_h,
+            title, theme, size_pt=10.4, color_hex=theme.title_color, bold=True,
             valign=MSO_ANCHOR.MIDDLE if not desc else MSO_ANCHOR.TOP,
-            slot_id=f"{sp}:title", min_pt=9.0,
+            slot_id=f"{sp}:title", min_pt=8.4,
         )
     if desc:
+        desc_y = cy + title_h + 0.03
         add_text_box(
-            slide, tx, y + 0.08 + title_h, tw, max(0.18, h - title_h - 0.14),
-            desc, theme, size_pt=9.8, color_hex=theme.body_text,
-            valign=MSO_ANCHOR.TOP, line_spacing=1.22,
-            slot_id=f"{sp}:desc", min_pt=8.0,
+            slide, tx, desc_y, tw, max(0.18, (y + h - 0.06) - desc_y),
+            desc, theme, size_pt=8.8, color_hex=theme.body_text,
+            valign=MSO_ANCHOR.TOP, line_spacing=1.20,
+            slot_id=f"{sp}:desc", min_pt=7.4,
         )
 
 
@@ -287,23 +335,23 @@ def _render_kpi_strip(slide, node: Dict[str, Any], box: Tuple[float, float, floa
 
         val_h = ch * (0.46 if delta else 0.56)
         add_text_box(
-            slide, cx + 0.10, cy + 0.10, cw - 0.20, val_h,
-            val, theme, size_pt=24.0, color_hex=tone["accent"], bold=True, mono=True,
+            slide, cx + 0.08, cy + 0.09, cw - 0.16, val_h,
+            val, theme, size_pt=20.0, color_hex=tone["accent"], bold=True, mono=True,
             align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
-            slot_id=f"{sp}:kpi_{idx}_val", min_pt=14.0,
+            slot_id=f"{sp}:kpi_{idx}_val", min_pt=12.5,
         )
         add_text_box(
-            slide, cx + 0.10, cy + 0.08 + val_h, cw - 0.20, ch * 0.26,
-            label, theme, size_pt=10.5, color_hex=theme.title_color, bold=True,
+            slide, cx + 0.08, cy + 0.08 + val_h, cw - 0.16, ch * 0.26,
+            label, theme, size_pt=9.8, color_hex=theme.title_color, bold=True,
             align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
-            slot_id=f"{sp}:kpi_{idx}_label", min_pt=8.5,
+            slot_id=f"{sp}:kpi_{idx}_label", min_pt=8.0,
         )
         if delta:
             add_text_box(
-                slide, cx + 0.10, cy + 0.08 + val_h + ch * 0.25, cw - 0.20, max(0.18, ch * 0.20),
-                delta, theme, size_pt=8.8, color_hex=theme.muted_text,
+                slide, cx + 0.08, cy + 0.08 + val_h + ch * 0.25, cw - 0.16, max(0.18, ch * 0.20),
+                delta, theme, size_pt=8.0, color_hex=theme.muted_text,
                 align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.TOP,
-                slot_id=f"{sp}:kpi_{idx}_delta", min_pt=7.5,
+                slot_id=f"{sp}:kpi_{idx}_delta", min_pt=7.0,
             )
 
 
@@ -354,40 +402,44 @@ def _draw_step_card(slide, st: Dict[str, Any], idx: int, x: float, y: float, w: 
         radius=r,
     )
     num = str(st.get("num") or st.get("badge") or f"{idx + 1:02d}")
-    badge_w = min(0.52, max(0.34, len(num) * 0.09 + 0.18))
+    compact = w < 1.35
+    bpt = 7.2 if compact else 7.8
+    bh_pill = 0.19 if compact else 0.21
+    badge_w = min(w * 0.52, _pill_width(num, bpt))
     add_pill_tag(
-        slide, x + 0.08, y + 0.08, badge_w, 0.22, num, theme,
-        bg=tone["accent"], text_color="FFFFFF", size_pt=8.5,
+        slide, x + 0.06, y + 0.07, badge_w, bh_pill, num, theme,
+        bg=tone["accent"], text_color="FFFFFF", size_pt=bpt,
         slot_id=f"{sp}:num",
     )
-    if st.get("icon"):
-        add_icon_dual_blip(slide, st["icon"], x + w - 0.28, y + 0.08, 0.20, tone["accent"])
+    if st.get("icon") and (w - badge_w - 0.14) >= 0.18:
+        isz = 0.15 if compact else 0.18
+        add_icon_dual_blip(slide, st["icon"], x + w - isz - 0.06, y + 0.08, isz, tone["accent"])
 
     title = st.get("title", "")
     desc = st.get("desc") or st.get("body") or ""
     if h < 0.72:
         # Compact horizontal row inside vertical flow
-        tx = x + badge_w + 0.14
+        tx = x + badge_w + 0.12
         add_text_box(
-            slide, tx, y + 0.06, max(0.4, w - badge_w - 0.24), h - 0.12,
+            slide, tx, y + 0.05, max(0.4, w - badge_w - 0.20), h - 0.10,
             f"{title} — {desc}" if desc else title, theme,
-            size_pt=10.5, color_hex=theme.title_color, bold=not desc,
-            valign=MSO_ANCHOR.MIDDLE, slot_id=f"{sp}:title", min_pt=8.5,
+            size_pt=9.5, color_hex=theme.title_color, bold=not desc,
+            valign=MSO_ANCHOR.MIDDLE, slot_id=f"{sp}:title", min_pt=8.0,
         )
     else:
-        ty = y + 0.34
-        th = min(0.34, (h - 0.40) * (0.45 if desc else 0.9))
+        ty = y + bh_pill + 0.11
+        th = min(0.32, (h - bh_pill - 0.16) * (0.44 if desc else 0.9))
         add_text_box(
-            slide, x + 0.08, ty, w - 0.16, th,
-            title, theme, size_pt=11.0, color_hex=tone["accent"] if hl else theme.title_color, bold=True,
-            valign=MSO_ANCHOR.TOP, slot_id=f"{sp}:title", min_pt=8.8,
+            slide, x + 0.06, ty, w - 0.12, th,
+            title, theme, size_pt=9.6 if compact else 10.2, color_hex=tone["accent"] if hl else theme.title_color, bold=True,
+            valign=MSO_ANCHOR.TOP, slot_id=f"{sp}:title", min_pt=7.8,
         )
         if desc:
             add_text_box(
-                slide, x + 0.08, ty + th + 0.02, w - 0.16, max(0.18, y + h - ty - th - 0.08),
-                desc, theme, size_pt=9.2, color_hex=theme.body_text,
-                valign=MSO_ANCHOR.TOP, line_spacing=1.2,
-                slot_id=f"{sp}:desc", min_pt=7.8,
+                slide, x + 0.06, ty + th + 0.02, w - 0.12, max(0.18, y + h - ty - th - 0.06),
+                desc, theme, size_pt=8.0 if compact else 8.4, color_hex=theme.body_text,
+                valign=MSO_ANCHOR.TOP, line_spacing=1.18,
+                slot_id=f"{sp}:desc", min_pt=7.0,
             )
 
 
@@ -461,7 +513,7 @@ def _render_table(slide, node: Dict[str, Any], box: Tuple[float, float, float, f
             p.alignment = PP_ALIGN.LEFT if is_first else PP_ALIGN.CENTER
             r = p.add_run()
             r.text = val
-            r.font.size = Pt(9.5)
+            r.font.size = Pt(8.8)
             r.font.bold = is_first or (ci in hl_cols)
             r.font.color.rgb = rgb(theme.accent_primary if ci in hl_cols else (theme.title_color if is_first else theme.body_text))
             r.font.name = theme.font_cn_bold if (is_first or ci in hl_cols) else theme.font_cn
@@ -519,9 +571,9 @@ def _render_layers(slide, node: Dict[str, Any], box: Tuple[float, float, float, 
         add_text_box(
             slide, ix + 0.06, cy + 0.04, bw - 0.12, lh - 0.08,
             str(ly.get("badge") or ly.get("title") or f"L{idx+1}"), theme,
-            size_pt=10.5, color_hex="FFFFFF", bold=True,
+            size_pt=9.4, color_hex="FFFFFF", bold=True,
             align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
-            slot_id=f"{sp}:layer_{idx}_badge", min_pt=8.5,
+            slot_id=f"{sp}:layer_{idx}_badge", min_pt=7.8,
         )
         # Right content: chips or desc
         rx = ix + bw + 0.12
@@ -539,16 +591,16 @@ def _render_layers(slide, node: Dict[str, Any], box: Tuple[float, float, float, 
                 )
                 add_text_box(
                     slide, rx + cidx * (cw + cgap) + 0.05, cy + 0.10, cw - 0.10, max(0.20, lh - 0.20),
-                    str(label), theme, size_pt=9.5, color_hex=theme.body_text, bold=True,
+                    str(label), theme, size_pt=8.6, color_hex=theme.body_text, bold=True,
                     align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE,
-                    slot_id=f"{sp}:layer_{idx}_chip_{cidx}", min_pt=7.8,
+                    slot_id=f"{sp}:layer_{idx}_chip_{cidx}", min_pt=7.2,
                 )
         else:
             body_text = ly.get("desc") or ly.get("title") or ""
             add_text_box(
                 slide, rx, cy + 0.06, rw, lh - 0.12,
-                str(body_text), theme, size_pt=10.0, color_hex=theme.body_text,
-                valign=MSO_ANCHOR.MIDDLE, slot_id=f"{sp}:layer_{idx}_desc", min_pt=8.2,
+                str(body_text), theme, size_pt=9.2, color_hex=theme.body_text,
+                valign=MSO_ANCHOR.MIDDLE, slot_id=f"{sp}:layer_{idx}_desc", min_pt=7.6,
             )
 
 
@@ -802,18 +854,19 @@ def _render_svg_diagram(slide, node: Dict[str, Any], box: Tuple[float, float, fl
             tx = float(elem.attrib.get("x", 0))
             ty = float(elem.attrib.get("y", 0))
             fs = float(re.sub(r"[^0-9.]", "", elem.attrib.get("font-size", "16")) or 16)
-            pt = max(7.5, min(20.0, fs * scale * 46.0))
+            pt = max(6.8, min(14.5, fs * scale * 40.0))
             anchor = elem.attrib.get("text-anchor", "start")
-            bw = max(0.7, min(iw * 0.65, len(txt) * pt * 0.016 + 0.35))
-            bh = max(0.22, pt * 0.022 + 0.08)
+            bw = max(0.45, min(iw * 0.44, _cjk_units(txt) * (pt / 72.0) * 1.18 + 0.16))
+            bh = max(0.16, (pt / 72.0) * 1.42)
             px = sx(tx) - (bw / 2 if anchor == "middle" else (bw if anchor == "end" else 0.0))
-            py = sy(ty) - bh * 0.62
+            py = sy(ty) - bh * 0.60
             align = PP_ALIGN.CENTER if anchor == "middle" else (PP_ALIGN.RIGHT if anchor == "end" else PP_ALIGN.LEFT)
             add_text_box(
                 slide, px, py, bw, bh, txt, theme,
                 size_pt=pt, color_hex=fill or theme.title_color,
                 bold=("bold" in elem.attrib.get("font-weight", "").lower() or elem.attrib.get("font-weight", "") in ("600", "700", "800")),
-                align=align, valign=MSO_ANCHOR.MIDDLE, slot_id=f"{sp}:svg_t_{tidx}", min_pt=7.5,
+                align=align, valign=MSO_ANCHOR.MIDDLE, margin_lr_in=0.02, margin_tb_in=0.0,
+                slot_id=f"{sp}:svg_t_{tidx}", min_pt=6.5,
             )
             tidx += 1
 
