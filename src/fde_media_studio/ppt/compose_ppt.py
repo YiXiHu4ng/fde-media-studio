@@ -224,17 +224,6 @@ def _draw_subcard(slide, it: Any, x: float, y: float, w: float, h: float, theme:
     if isinstance(it, str):
         it = {"title": it, "desc": ""}
     tone = resolve_tone_colors(it.get("tone"), theme)
-    if it.get("icon") and not it.get("badge") and h >= 0.65 and w >= 2.1:
-        add_icon_divider_subcard(
-            slide, x, y, w, h,
-            icon_name=it.get("icon", "info"),
-            title=it.get("title", ""),
-            body=it.get("desc") or it.get("body") or "",
-            theme=theme,
-            accent_hex=tone["accent"],
-            slot_prefix=sp,
-        )
-        return
     r = min(0.10, 0.06 / max(0.3, min(w, h)))
     add_card(
         slide, x, y, w, h,
@@ -627,6 +616,22 @@ def _render_image_slot(
             theme, caption=caption, corner_px=12, slot_id=f"{sp}:image",
         )
         add_card(slide, ix, iy + bezel_h + 0.02, iw, max(0.08, ih - bezel_h - 0.02), bg="CBD5E1" if theme.mode != "dark" else "334155", radius=0.3)
+    elif node.get("fit") == "contain" and src and src.exists():
+        from PIL import Image
+        im = Image.open(src)
+        im_w, im_h = im.size
+        cap_h = 0.24 if caption else 0.0
+        avail_h = max(0.3, ih - cap_h)
+        scale = min(iw / max(1, im_w), avail_h / max(1, im_h))
+        dw, dh = im_w * scale, im_h * scale
+        dx, dy = ix + (iw - dw) / 2, iy + (avail_h - dh) / 2
+        slide.shapes.add_picture(str(src), Inches(dx), Inches(dy), Inches(dw), Inches(dh))
+        if caption:
+            add_text_box(
+                slide, ix, iy + avail_h + 0.02, iw, 0.22,
+                str(caption), theme, size_pt=8.4, color_hex=theme.muted_text,
+                align=PP_ALIGN.CENTER, slot_id=f"{sp}:caption", min_pt=7.2,
+            )
     else:
         add_rounded_photo(slide, src, ix, iy, iw, ih, theme, caption=caption, slot_id=f"{sp}:image")
 

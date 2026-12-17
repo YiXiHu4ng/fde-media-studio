@@ -349,8 +349,9 @@ def _html_image_slot(node: Dict[str, Any], theme: ThemePreset, base_dir: Optiona
     caption = node.get("caption")
     frame = node.get("frame", "rounded")
 
+    fit_mode = "contain" if node.get("fit") == "contain" else "cover"
     if uri:
-        media = f'<img src="{uri}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;display:block;"/>'
+        media = f'<img src="{uri}" style="width:100%;height:100%;object-fit:{fit_mode};border-radius:10px;display:block;"/>'
     else:
         media = (
             f'<div style="width:100%;height:100%;border:2px dashed #{theme.panel_border};border-radius:12px;'
