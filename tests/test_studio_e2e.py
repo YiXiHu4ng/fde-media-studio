@@ -145,13 +145,13 @@ def test_all_capabilities():
     resps = [json.loads(line) for line in proc.stdout.strip().splitlines() if line.strip()]
     assert len(resps) == 4
     assert resps[0]["result"]["serverInfo"]["name"] == "fde-media-studio"
-    assert len(resps[1]["result"]["tools"]) == 13
+    assert len(resps[1]["result"]["tools"]) == 14
     caps = json.loads(resps[2]["result"]["content"][0]["text"])
     assert "obsidian_gold" in caps["themes"] and "ppt-video" in caps["targets"]
     assert "L00_COMPOSE" in caps["layouts"] and "svg_diagram" in caps["compose_widgets"]
     if PRIVATE_BRAND.exists():
         assert caps["brand_pack"]["brand_name"] == "DP Technology"
-    print("[PASS] 8. Unified MCP Server (`fms-mcp`, 13 tools) + FMS_STYLE_DIR env injection verified")
+    print("[PASS] 8. Unified MCP Server (`fms-mcp`, 14 tools) + FMS_STYLE_DIR env injection verified")
 
     # 9. Composable Bento Engine (L00_COMPOSE) dual-track build (Editable PPTX + 4K Studio DOM QA + slot patch)
     bento_spec_path = REPO / "examples/bento_compose_demo/deck_spec.json"
@@ -173,8 +173,31 @@ def test_all_capabilities():
     assert bento_4k_res["qa_overflow_count"] == 0, f"Bento 4K DOM overflows: {bento_4k_res}"
     print(f"[PASS] 9. Composable Bento Engine (L00_COMPOSE): {total_bento_slots} editable slots + 4K DOM QA overflows=0")
 
+    # 10. Pre-Flight Grill intake gate (CLI + core API)
+    from fde_media_studio.core import build_grill_checklist
+    g_no_ref = build_grill_checklist(user_request="帮我做一个新材料方案PPT")
+    assert g_no_ref["ready_to_build"] is False
+    assert "theme" in g_no_ref["missing_fields"]
+    q_ids = [q["id"] for q in g_no_ref["questions"]]
+    assert "visual_theme_and_brand" in q_ids and "delivery_target" in q_ids
+
+    g_full = build_grill_checklist(
+        user_request="做一个10页无缝钢管方案",
+        theme="cobalt_tech", target="ppt-both", purpose="solution",
+        audience="enterprise_industrial", slide_count=10,
+    )
+    assert g_full["ready_to_build"] is True and len(g_full["questions"]) == 0
+
+    g_cli = subprocess.run(
+        [str(REPO / ".venv/bin/fms"), "grill", "--request", "做一个介绍PPT"],
+        text=True, capture_output=True, check=True,
+    )
+    g_cli_json = json.loads(g_cli.stdout)
+    assert g_cli_json["ready_to_build"] is False and "theme" in g_cli_json["missing_fields"]
+    print("[PASS] 10. Pre-Flight Grill intake (`fms grill` + `fms_grill_intake` MCP tool) verified")
+
 
 if __name__ == "__main__":
     test_zero_leak_open_source_audit()
     test_all_capabilities()
-    print("\nALL 9 UNIFIED STUDIO E2E & ZERO-LEAK IP CHECKS PASSED!")
+    print("\nALL 10 UNIFIED STUDIO E2E & ZERO-LEAK IP CHECKS PASSED!")

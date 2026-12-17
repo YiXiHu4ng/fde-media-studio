@@ -10,6 +10,7 @@ from .brand_pack import (
     save_user_config,
     video_engine_dir,
 )
+from .grill import build_grill_checklist
 from .themes import BUILTIN_THEMES, THEME_ALIASES, ThemePreset, hex_to_rgb
 
 __all__ = [
@@ -18,6 +19,7 @@ __all__ = [
     "BrandContext",
     "ThemePreset",
     "assets_dir",
+    "build_grill_checklist",
     "fonts_dir",
     "hex_to_rgb",
     "icons_dir",

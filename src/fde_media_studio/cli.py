@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 from fde_media_studio.core import (
+    build_grill_checklist,
     icons_dir,
     load_brand_context,
     load_user_config,
@@ -54,8 +55,22 @@ def main(argv=None) -> int:
     cfg_sub.add_parser("clear-style-dir", help="Clear default style/brand pack directory")
 
     # capabilities
-    p_cap = sub.add_parser("capabilities", help="List output targets, built-in + custom themes, 10 layouts, icons, and charts")
+    p_cap = sub.add_parser("capabilities", help="List output targets, built-in + custom themes, L00_COMPOSE + 10 presets, icons, and charts")
     p_cap.add_argument("--style-dir", help="Optional custom style/brand pack directory")
+
+    # grill (interactive pre-flight intake checklist)
+    p_grl = sub.add_parser("grill", help="Generate pre-flight interactive Grill questions for missing theme/reference/target/audience inputs")
+    p_grl.add_argument("--request", default="", help="User's initial natural-language request")
+    p_grl.add_argument("--has-ref-pptx", action="store_true", help="Whether user provided a reference .pptx")
+    p_grl.add_argument("--has-ref-image", action="store_true", help="Whether user provided a reference image")
+    p_grl.add_argument("--style-dir", help="Optional custom style/brand pack directory")
+    p_grl.add_argument("--theme", help="Chosen visual theme (if already specified)")
+    p_grl.add_argument("--target", help="Chosen delivery target (if already specified)")
+    p_grl.add_argument("--purpose", help="Chosen purpose: solution|alignment|capability|promo")
+    p_grl.add_argument("--audience", help="Chosen audience: enterprise_industrial|national_lab_academic|general")
+    p_grl.add_argument("--slide-count", type=int, help="Target slide count if already specified")
+    p_grl.add_argument("--skip", action="store_true", help="Skip Grill when user explicitly asks to use defaults")
+    p_grl.add_argument("--lang", default="zh", choices=["zh", "en"], help="Language for Grill questions")
 
     # validate
     p_val = sub.add_parser("validate", help="Validate deck_spec.json against schema, overflow, and brand redlines")
@@ -177,6 +192,23 @@ def main(argv=None) -> int:
             "brand_pack": bctx.summary(),
         }
         print(json.dumps(info, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.cmd == "grill":
+        res = build_grill_checklist(
+            user_request=args.request,
+            has_reference_pptx=args.has_ref_pptx,
+            has_reference_image=args.has_ref_image,
+            style_dir=args.style_dir,
+            theme=args.theme,
+            target=args.target,
+            purpose=args.purpose,
+            audience=args.audience,
+            slide_count=args.slide_count,
+            skip_grill=args.skip,
+            lang=args.lang,
+        )
+        print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0
 
     if args.cmd == "validate":

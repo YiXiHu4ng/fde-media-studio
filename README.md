@@ -2,7 +2,10 @@
 
 > **English** | [简体中文](README.zh-CN.md)
 
-A unified presentation and 4K video studio driven by a single structured JSON specification (`deck_spec.json`). Build **natively editable PowerPoint/WPS decks**, **4K Chromium-rendered slide decks**, **4K/1080p animated slide videos**, and **4K narrated cinema promo videos** — with automatic Brand Pack extraction from any existing `.pptx` and full MCP support for AI Agents.
+A unified presentation and 4K video studio driven by a single structured JSON specification (`deck_spec.json`). Build **natively editable PowerPoint/WPS decks**, **4K Chromium-rendered slide decks**, **4K/1080p animated slide videos**, and **4K narrated cinema promo videos** — with **interactive Pre-Flight Grill intake** (`fms grill` / `fms_grill_intake`), automatic Brand Pack extraction from any existing `.pptx`, and full MCP support (14 tools) for AI Agents.
+
+### Interactive Pre-Flight Grill (`fms grill` / `fms_grill_intake`)
+Before compiling any new deck, Agents automatically run **`fms_grill_intake`** to grill the user on missing creative decisions — especially when **no reference `.pptx` or screenshot is uploaded** (prompting the user to either pick one of the 5 light/dark visual themes or drop in a reference file for 1-command brand/style extraction), plus delivery format (`ppt-both` / `ppt-editable` / `ppt-4k` / `ppt-video` / `video-4k`), target audience, and slide scope. Pass `--skip` (or tell the Agent to use defaults) to bypass anytime.
 
 ---
 

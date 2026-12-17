@@ -5,13 +5,19 @@ description: Unified presentation and 4K video production skill generating nativ
 
 # FDE Media Studio · Agent Workflow
 
-## 0. Environment Check & Brand Pack Onboarding
+## 0. Mandatory Pre-Flight Grill & Brand Pack Onboarding
 
-1. Call `fms_doctor` (or `fms doctor`) to check editable PPTX, 4K Chromium CDP, FFmpeg, video engine, and active Brand Pack status.
-2. **If the user provides an existing company/personal `.pptx` as their brand reference**:
+**NEVER jump straight to writing `deck_spec.json` or calling `fms_build` on a fresh request without grilling missing creative decisions first** (unless the user explicitly says "直接出 / skip grill / 用默认").
+
+1. Call `fms_doctor` (or `fms doctor`) and **`fms_grill_intake`** (passing `user_request`, `has_reference_pptx`, `has_reference_image`, `theme`, `target`, `purpose`, `audience`, `slide_count` from what the user already stated).
+2. **Whenever `fms_grill_intake` returns `ready_to_build == false`**, pause and ask the user those exact concise multiple-choice questions (using the host Agent's `ask_question` UI if supported, or a short numbered list in chat):
+   - **No reference `.pptx`/image uploaded and no theme chosen?** → MUST ask whether they want to upload a reference `.pptx`/screenshot first (for 1-command brand/style extraction) OR pick from the 5 built-in light/dark themes (`cobalt_tech`, `indigo_clean`, `engineering_slate`, `obsidian_gold`, `ai4s_cobalt_dark`) / bound Brand Pack themes!
+   - Also clarify missing **delivery target** (`ppt-both` recommended), **audience & purpose**, and **page count / redlines**.
+3. **If the user provides an existing company/personal `.pptx` as their brand reference**:
    - Call `fms_init_brand_from_pptx(reference_pptx=..., output_dir=..., bind=True)` to automatically extract their logo, copyright footer, color palette, and dominant font into a Brand Pack and bind it immediately.
-3. **If the user already has a style/brand folder**:
+4. **If the user already has a style/brand folder**:
    - Call `fms_set_style_dir(style_dir=...)` (or read from `FMS_STYLE_DIR`).
+5. **Confirm a brief slide-by-slide outline** after Grill answers before compiling!
 
 ## 1. Confirm Delivery Target & Visual Theme
 

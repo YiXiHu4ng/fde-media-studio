@@ -1,4 +1,4 @@
-"""Unified MCP JSON-RPC 2.0 stdio server (`fms-mcp`, 12 tools, Python 3.9+ compatible across all Agents)."""
+"""Unified MCP JSON-RPC 2.0 stdio server (`fms-mcp`, 14 tools, Python 3.9+ compatible across all Agents)."""
 
 import json
 import sys
@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any, Dict
 
 from fde_media_studio import __version__
-from fde_media_studio.core import load_brand_context, load_user_config, save_user_config
+from fde_media_studio.core import build_grill_checklist, load_brand_context, load_user_config, save_user_config
 from fde_media_studio.core.icons import list_icons
 from fde_media_studio.core.linter import lint_deck
 from fde_media_studio.ppt import (
@@ -33,8 +33,28 @@ TOOLS = [
     },
     {
         "name": "fms_list_capabilities",
-        "description": "List all delivery targets (ppt-editable, ppt-4k, ppt-both, ppt-video, video-4k), built-in + custom themes from style_dir, 10 layouts, 31 SVG icons, and 5 scientific charts.",
+        "description": "List all delivery targets (ppt-editable, ppt-4k, ppt-both, ppt-video, video-4k), built-in + custom themes from style_dir, L00_COMPOSE + 10 presets, 11 atomic widgets, 31 SVG icons, and 6 charts.",
         "inputSchema": {"type": "object", "properties": {"style_dir": {"type": "string"}}},
+    },
+    {
+        "name": "fms_grill_intake",
+        "description": "Pre-flight interactive Grill gatekeeper. ALWAYS call this BEFORE authoring deck_spec.json or building whenever the user starts a new deck/video request. Returns only missing high-leverage questions (especially visual theme & reference .pptx/image onboarding when no reference file is uploaded), ready to present to the user.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "user_request": {"type": "string"},
+                "has_reference_pptx": {"type": "boolean", "default": False},
+                "has_reference_image": {"type": "boolean", "default": False},
+                "style_dir": {"type": "string"},
+                "theme": {"type": "string"},
+                "target": {"type": "string"},
+                "purpose": {"type": "string"},
+                "audience": {"type": "string"},
+                "slide_count": {"type": "integer"},
+                "skip_grill": {"type": "boolean", "default": False},
+                "lang": {"type": "string", "enum": ["zh", "en"], "default": "zh"},
+            },
+        },
     },
     {
         "name": "fms_set_style_dir",
@@ -213,6 +233,20 @@ def handle_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
             "video_engine_themes": ["obsidian-gold", "ai4s-cobalt", "cobalt-tech-light", "engineering-slate-light"],
             "brand_pack": bctx.summary(),
         }
+    if name == "fms_grill_intake":
+        return build_grill_checklist(
+            user_request=args.get("user_request", ""),
+            has_reference_pptx=bool(args.get("has_reference_pptx", False)),
+            has_reference_image=bool(args.get("has_reference_image", False)),
+            style_dir=args.get("style_dir"),
+            theme=args.get("theme"),
+            target=args.get("target"),
+            purpose=args.get("purpose"),
+            audience=args.get("audience"),
+            slide_count=args.get("slide_count"),
+            skip_grill=bool(args.get("skip_grill", False)),
+            lang=args.get("lang", "zh"),
+        )
     if name == "fms_set_style_dir":
         p = str(Path(args["style_dir"]).expanduser().resolve())
         cfg = load_user_config()

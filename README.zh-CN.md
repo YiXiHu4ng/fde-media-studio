@@ -2,7 +2,12 @@
 
 > [English](README.md) | **简体中文**
 
-一套由单一结构化 JSON 规范（`deck_spec.json`）驱动的演示文稿与 4K 视频一体化制作工具。支持一键产出 **100% 原生可编辑 PowerPoint/WPS PPT**、**真 4K Chromium 影棚级 PPT**、**4K/1080p 动效 PPT 视频** 以及 **4K 配音宣传片**，并支持从任意现有 `.pptx` 一键提取并绑定品牌包，原生提供 MCP Server 适配各类 AI Agent。
+一套由单一结构化 JSON 规范（`deck_spec.json`）驱动的演示文稿与 4K 视频一体化制作工具。支持一键产出 **100% 原生可编辑 PowerPoint/WPS PPT**、**真 4K Chromium 影棚级 PPT**、**4K/1080p 动效 PPT 视频** 以及 **4K 配音宣传片**，内置 **动手前自动需求追问（Pre-Flight Grill）**、从任意现有 `.pptx` 一键提取并绑定品牌包，并原生提供 14 工具 MCP Server 与 DeepSeek Harness 插件。
+
+### 动手前智能需求追问（`fms grill` / `fms_grill_intake`）
+每次新建演示文稿或视频前，Agent 会先调用 **`fms_grill_intake`** 对缺失的关键决策做精炼追问（Grill），避免盲猜返工：
+- **未上传任何参考 PPT 或风格图时**：主动追问你想选哪套内置明/暗视觉主题（科技蓝 / 蓝紫通透 / 极简工程灰白 / 暗黑曜石金 / 深空科研钴蓝），或是否先提供一份现有 `.pptx`/截图一键抽取品牌风格；
+- **只问缺项、不废话**：按需补齐交付形态（推荐 `ppt-both` 双出）、汇报受众/语气红线与页数范围，确认大纲后再编译；若用户明确说“直接出/用默认”，也可一键跳过。
 
 ---
 
