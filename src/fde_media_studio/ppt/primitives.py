@@ -594,10 +594,12 @@ def _master_or_layout_has_chrome(slide) -> Tuple[bool, bool]:
     has_copyright = False
     containers = []
     try:
-        if getattr(slide, "slide_layout", None) is not None:
-            containers.append(slide.slide_layout)
-        if getattr(slide, "slide_master", None) is not None:
-            containers.append(slide.slide_master)
+        ly = getattr(slide, "slide_layout", None)
+        if ly is not None:
+            containers.append(ly)
+            sm = getattr(ly, "slide_master", None)
+            if sm is not None:
+                containers.append(sm)
     except Exception:
         return False, False
 
