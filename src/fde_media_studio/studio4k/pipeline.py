@@ -64,6 +64,7 @@ def render_studio_4k_deck(
     theme_override: Optional[str] = None,
     brand: Optional[BrandContext] = None,
     make_contact_sheet: bool = True,
+    pptx_max_width: Optional[int] = None,
 ) -> Dict[str, Any]:
     meta = dict(spec.get("meta", {}))
     if theme_override:
@@ -114,9 +115,18 @@ def render_studio_4k_deck(
     prs.core_properties.title = meta.get("title", "Studio 4K Presentation")
     prs.core_properties.comments = ""
     blank = prs.slide_layouts[6]
+    import io as _io
     for item in manifest:
         slide = prs.slides.add_slide(blank)
-        slide.shapes.add_picture(item["png"], 0, 0, prs.slide_width, prs.slide_height)
+        im = Image.open(item["png"]).convert("RGB")
+        if pptx_max_width and im.width > pptx_max_width:
+            nh = int(round(im.height * (pptx_max_width / im.width)))
+            im = im.resize((pptx_max_width, nh), Image.Resampling.LANCZOS)
+        dpi_val = int(round(im.width / 13.333333))
+        buf = _io.BytesIO()
+        im.save(buf, format="PNG", dpi=(dpi_val, dpi_val), optimize=True)
+        buf.seek(0)
+        slide.shapes.add_picture(buf, 0, 0, prs.slide_width, prs.slide_height)
 
     output_pptx.parent.mkdir(parents=True, exist_ok=True)
     prs.save(str(output_pptx))

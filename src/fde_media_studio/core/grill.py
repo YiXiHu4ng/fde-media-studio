@@ -221,6 +221,6 @@ def build_grill_checklist(
         "agent_instruction": (
             "Ask the user these concise Grill questions (using ask_question / interactive picker if supported, or a short numbered list) BEFORE writing deck_spec.json or building. Skip only if the user explicitly asks to skip."
             if not ready else
-            "All key creative & delivery parameters are confirmed. Present a brief slide-by-slide outline and proceed to build."
+            "All key creative & delivery parameters are confirmed. Separate presenter/outline-only notes into `meta.stripped_internal_notes` / `slide.internal_meta` (dropped at render time), state in 1 line what internal notes were stripped, present a brief slide-by-slide outline, and proceed to build."
         ),
     }

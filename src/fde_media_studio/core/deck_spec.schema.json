@@ -19,6 +19,11 @@
         "show_page_number": { "type": "boolean", "default": true },
         "show_copyright": { "type": "boolean" },
         "show_logo": { "type": "boolean" },
+        "stripped_internal_notes": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Isolation bucket for presenter/outline-only notes stripped from source material (e.g. speaking times, internal review notes). Ignored by all renderers and never written to slides or speaker notes."
+        },
         "voice": { "type": "string", "description": "Optional TTS voice for ppt-video mode (e.g. zh-CN-YunxiNeural)" }
       }
     },
@@ -53,6 +58,13 @@
           "duration_sec": { "type": "number", "minimum": 2.0, "description": "Optional slide duration in seconds for ppt-video mode" },
           "page_number": { "type": "integer", "minimum": 1 },
           "theme_override": { "type": "string" },
+          "internal_meta": {
+            "oneOf": [
+              { "type": "string" },
+              { "type": "array", "items": { "type": "string" } }
+            ],
+            "description": "Per-slide isolation bucket for non-audience presenter/outline notes. Completely dropped at compile time."
+          },
           "data": { "type": "object" }
         }
       }

@@ -205,20 +205,45 @@ def test_all_capabilities():
         assert sg_sum.get("style_guide_path") and "House Guide" in sg_sum.get("style_guide_excerpt", "")
 
     bad_copy_spec = {
-        "meta": {"title": "Test", "purpose": "solution"},
-        "slides": [{
-            "id": "s_hygiene",
-            "layout": "L00_COMPOSE",
-            "title": "【场景落地】测试平台能力（总领）",
-            "lead": "全程 60 分钟，共 30 页（后附深度解析）",
-            "data": {"root": {"type": "card", "title": "课程时间安排", "body": "P01–P04 讲授重点"}},
-        }],
+        "meta": {
+            "title": "Test",
+            "purpose": "solution",
+            "stripped_internal_notes": ["全程 60 分钟", "P01–P04 仅讲师内部控时用", "此处口头带过"],
+        },
+        "slides": [
+            {
+                "id": "s_hygiene",
+                "layout": "L00_COMPOSE",
+                "title": "【场景落地】测试平台能力（总领）",
+                "lead": "全程 60 分钟，共 30 页（后附深度解析）",
+                "internal_meta": "本页 2 分钟，口头带过不展开",
+                "data": {"root": {"type": "card", "title": "课程时间安排", "body": "P01–P04 讲授重点"}},
+            },
+            {
+                "id": "s_domain_clean",
+                "layout": "L00_COMPOSE",
+                "title": "反应停留时间与转化率",
+                "internal_meta": "讲师提示：全程 60 分钟第 12 分钟切到这页",
+                "data": {"root": {"type": "card", "title": "工艺参数", "body": "反应停留时间 30 min，转化率提升显著。"}},
+            },
+        ],
     }
     hyg_lint = lint_deck(bad_copy_spec)
     assert hyg_lint.ok is True
-    msgs = " | ".join(i.message for i in hyg_lint.issues)
-    assert "【...】" in msgs and "meta-commentary" in msgs and "Presenter/outline meta leaked" in msgs
-    print("[PASS] 11. Brand Pack style_guide.md auto-load, copy-hygiene & presenter-meta leak linter verified")
+    msgs_s1 = " | ".join(i.message for i in hyg_lint.issues if i.slide_id == "s_hygiene")
+    msgs_s2 = " | ".join(i.message for i in hyg_lint.issues if i.slide_id == "s_domain_clean")
+    assert "【...】" in msgs_s1 and "meta-commentary" in msgs_s1 and "Presenter/outline meta leaked" in msgs_s1
+    assert "Presenter/outline meta leaked" not in msgs_s2, f"False positive on clean domain slide: {msgs_s2}"
+
+    # Verify isolation buckets NEVER leak into compiled PPTX text
+    with tempfile.TemporaryDirectory() as tmp3:
+        iso_pptx = Path(tmp3) / "iso_check.pptx"
+        compile_deck(bad_copy_spec, iso_pptx)
+        all_txt = "\n".join(
+            sh.text_frame.text for sl in Presentation(str(iso_pptx)).slides for sh in sl.shapes if sh.has_text_frame
+        )
+        assert "口头带过" not in all_txt and "第 12 分钟切到这页" not in all_txt
+    print("[PASS] 11. Brand Pack style_guide.md, Schema isolation bucket & precision presenter-meta linter verified")
 
 
 if __name__ == "__main__":

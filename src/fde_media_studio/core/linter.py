@@ -45,11 +45,11 @@ def cjk_len(text: str) -> float:
 
 
 _PRESENTER_META_PATTERNS = [
-    (re.compile(r"(全程\s*\d+\s*分钟|课程时间安排|时段\s*[（(]?\s*分\s*[）)]?|[（(]\s*\d+\s*分钟\s*[）)]|^\s*\d{2}\s*[–—-]\s*\d{2}\s*$|\b\d+\s*min\b|约\s*\d+\s*[s秒])", re.IGNORECASE),
+    (re.compile(r"(全程\s*\d+\s*分钟|课程时间安排|时段\s*[（(]?\s*分\s*[）)]?|[（(]\s*\d+\s*分钟\s*[）)]|^\s*\d{2}\s*[–—-]\s*\d{2}\s*$|约\s*\d+\s*[s秒])", re.IGNORECASE),
      "speaker duration / time-allocation note"),
     (re.compile(r"(共\s*\d+\s*页|\bP\d{2}\s*[–—-]\s*P\d{2}\b|^\s*P\d{2}\s*$|第\s*\d+\s*[–—-]\s*\d+\s*页)"),
      "internal slide count / outline page range"),
-    (re.compile(r"(教学重点|讲授重点|本页讲|讲师备注|演练时长|控时要求)"),
+    (re.compile(r"(教学重点|讲授重点|本页讲|讲师备注|演练时长|控时要求|内部审阅|口头带过)"),
      "presenter/author outline instruction"),
 ]
 

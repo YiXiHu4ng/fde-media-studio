@@ -27,10 +27,10 @@ description: Unified presentation and 4K video production skill generating nativ
   - Pair abstract architecture with concrete **Before → After evidence** (e.g., document/data parsing proof) and **Enterprise Readiness** slides (User Workbench UI mockup + Role/Permission RBAC governance) alongside domain models and closed-loop value.
   - **Depth Calibration**: For executive `solution` proposals, frame AI/optimization at the **business capability & workflow level**; reserve heavy algorithm formulas/benchmarks for `alignment` technical reviews or appendix slides.
 - **Visual Cadence Alternation**: Avoid 5+ consecutive dense text-card slides; alternate structured `L00_COMPOSE` Bento cards/tables with Visual Anchor slides (concept hero visual, parsing proof, UI mockup, persona/RBAC diagram).
-- **Audience-Facing vs. Presenter/Outline Meta Separation (CRITICAL)**:
-  - Before converting any user Markdown outline, script, or brief into `deck_spec.json`, **explicitly separate what is for the audience on-screen vs. what is internal notes for the presenter/author**.
-  - **NEVER put presenter/outline metadata onto slides**: strip speaking durations & pacing (`60 分钟`, `（2 分钟）`, `时段（分）`, `00–06`, `约 10s`), internal page counts & slide-range indices (`共 30 页`, `P01–P04`, `共 5 大模块`), and author/instructor instructions (`教学重点`, `讲授重点`, `课程时间安排`, `本页讲...`).
-  - Keep slides focused purely on **what the audience needs to see and take away** (modules, core concepts, outcomes, evidence).
+- **Audience-Facing vs. Presenter/Outline Meta Separation (3-Layer Architecture)**:
+  - **Layer 1 — Schema Isolation Bucket (Classify, Don't Silently Forget)**: When converting any user outline, brief, or script into `deck_spec.json`, actively classify every non-audience paragraph (speaking durations like `60 分钟` / `00–06` / `约 10s`, internal page ranges `P01–P04` / `共 30 页`, author cues like `教学重点` / `口头带过` / `内部审阅版`) into `meta.stripped_internal_notes` or per-slide `slide.internal_meta`. All compilers **100% discard** these fields at render time (never shown on slides, never written to PPT notes).
+  - **Layer 2 — Explicit Stripped Confirmation**: When presenting the slide outline before compiling, add 1 concise line listing what presenter/internal notes were stripped so both you and the user verify nothing leaked.
+  - **Layer 3 — Precision Smoke-Alarm Linter**: `fms_validate_spec` runs a targeted regex guard against obvious leaked outline cues without false-positiving on real domain durations (e.g. `反应时间 30 min`).
 - **Copy Hygiene**:
   - Avoid bracketed title prefixes like `【场景落地】...` — use clean `主模块：核心价值` or direct headlines.
   - Avoid meta-commentary parentheticals (`（总领）`, `（后附...）`, `（见下页）`) in titles or lead ribbons.
