@@ -17,6 +17,8 @@
         "copyright": { "type": "string" },
         "start_page_number": { "type": "integer", "minimum": 1, "default": 1 },
         "show_page_number": { "type": "boolean", "default": true },
+        "show_copyright": { "type": "boolean" },
+        "show_logo": { "type": "boolean" },
         "voice": { "type": "string", "description": "Optional TTS voice for ppt-video mode (e.g. zh-CN-YunxiNeural)" }
       }
     },

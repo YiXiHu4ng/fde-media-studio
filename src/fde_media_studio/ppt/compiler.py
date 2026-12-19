@@ -44,6 +44,8 @@ def compile_single_slide_to_prs(
             copyright_text=meta.get("copyright") or bctx.copyright_text,
             show_page_number=meta.get("show_page_number", True),
             logo_file=bctx.logo_path,
+            show_copyright=meta.get("show_copyright"),
+            show_logo=meta.get("show_logo"),
         )
     render_layout(slide, slide_spec, box, theme, base_dir=base_dir)
     return slide

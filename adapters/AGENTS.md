@@ -5,3 +5,4 @@
 3. **Unified Targets**: Confirm whether the user wants `ppt-both` (recommended), `ppt-editable`, `ppt-4k`, `ppt-video`, or `video-4k`.
 4. **Reference Reuse & Free-Form Bento**: Use `L00_COMPOSE` for custom layouts, `fms_extract_style` for reference images/PPTXs, and `fms_merge_deck` when preserving specific slides from a reference `.pptx`.
 5. **No Full-Slide Text Image Generation**: Always compile structured `deck_spec.json` instead of generating text-heavy slide images. Use `fms_list_photo_slots` only for localized text-free visuals.
+6. **House Style & Copy Hygiene**: Automatically follow `<style_dir>/style_guide.md` (`active_brand_pack.style_guide_excerpt`) when bound. Avoid `【...】` bracketed title prefixes and meta parentheticals (`（总领）`, `（后附...）`); alternate structured Bento slides with Visual Anchor slides, and calibrate algorithm depth to the audience (`solution` = business workflow & enterprise readiness; `alignment` = deep technical mechanics).

@@ -400,17 +400,20 @@ def _draw_step_card(slide, st: Dict[str, Any], idx: int, x: float, y: float, w: 
         bg=tone["accent"], text_color="FFFFFF", size_pt=bpt,
         slot_id=f"{sp}:num",
     )
-    if st.get("icon") and (w - badge_w - 0.14) >= 0.18:
-        isz = 0.15 if compact else 0.18
+    has_icon = bool(st.get("icon") and (w - badge_w - 0.14) >= 0.18)
+    isz = (0.15 if compact else 0.18) if has_icon else 0.0
+    if has_icon:
         add_icon_dual_blip(slide, st["icon"], x + w - isz - 0.06, y + 0.08, isz, tone["accent"])
 
     title = st.get("title", "")
     desc = st.get("desc") or st.get("body") or ""
     if h < 0.72:
-        # Compact horizontal row inside vertical flow
+        # Compact horizontal row inside flow: reserve right margin when an icon sits on the right edge
         tx = x + badge_w + 0.12
+        right_pad = (isz + 0.12) if has_icon else 0.08
+        text_w = max(0.4, (x + w - right_pad) - tx)
         add_text_box(
-            slide, tx, y + 0.05, max(0.4, w - badge_w - 0.20), h - 0.10,
+            slide, tx, y + 0.05, text_w, h - 0.10,
             f"{title} — {desc}" if desc else title, theme,
             size_pt=9.5, color_hex=theme.title_color, bold=not desc,
             valign=MSO_ANCHOR.MIDDLE, slot_id=f"{sp}:title", min_pt=8.0,

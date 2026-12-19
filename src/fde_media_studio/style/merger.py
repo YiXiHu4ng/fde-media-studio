@@ -9,6 +9,8 @@ from pptx import Presentation
 from pptx.enum.shapes import MSO_SHAPE_TYPE
 from pptx.oxml.ns import qn
 
+from fde_media_studio.ppt.primitives import _master_or_layout_has_chrome
+
 
 def parse_page_ranges(expr: Optional[str], max_page: int) -> List[int]:
     """Parse 1-based page range strings like '1-5,14-17' into sorted 0-based indices."""
@@ -59,8 +61,25 @@ def _import_generated_slide(src_slide, dst_prs: Presentation) -> None:
             dst_cSld.remove(old_bg)
         dst_cSld.insert(0, copy.deepcopy(src_bg))
 
+    # Detect if target master/layout already carries top-right logo or bottom copyright footer
+    master_has_logo, master_has_copyright = _master_or_layout_has_chrome(dst_slide)
+
     # Copy each shape in z-order; re-embed images via python-pptx so OPC relationships are 100% valid
     for sh in src_slide.shapes:
+        try:
+            left_in = sh.left / 914400.0
+            top_in = sh.top / 914400.0
+            height_in = sh.height / 914400.0
+        except Exception:
+            left_in, top_in, height_in = 0.0, 0.0, 0.0
+
+        if master_has_logo and sh.shape_type == MSO_SHAPE_TYPE.PICTURE and left_in >= 8.0 and top_in <= 1.2 and height_in <= 0.9:
+            continue
+        if master_has_copyright and sh.has_text_frame and top_in >= 6.4:
+            txt_l = sh.text_frame.text.lower()
+            if "©" in txt_l or "copyright" in txt_l or "rights reserved" in txt_l:
+                continue
+
         if sh.shape_type == MSO_SHAPE_TYPE.PICTURE:
             try:
                 blob = sh.image.blob

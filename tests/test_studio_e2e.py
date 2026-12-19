@@ -196,8 +196,32 @@ def test_all_capabilities():
     assert g_cli_json["ready_to_build"] is False and "theme" in g_cli_json["missing_fields"]
     print("[PASS] 10. Pre-Flight Grill intake (`fms grill` + `fms_grill_intake` MCP tool) verified")
 
+    # 11. House style_guide auto-loading, copy-hygiene linter, & master-chrome deduplication
+    with tempfile.TemporaryDirectory() as tmp2:
+        t2 = Path(tmp2)
+        (t2 / "style_guide.md").write_text("# House Guide\nPrefer clean module: value titles.\n", encoding="utf-8")
+        bctx_sg = load_brand_context(str(t2))
+        sg_sum = bctx_sg.summary()
+        assert sg_sum.get("style_guide_path") and "House Guide" in sg_sum.get("style_guide_excerpt", "")
+
+    bad_copy_spec = {
+        "meta": {"title": "Test", "purpose": "solution"},
+        "slides": [{
+            "id": "s_hygiene",
+            "layout": "L00_COMPOSE",
+            "title": "【场景落地】测试平台能力（总领）",
+            "lead": "业务闭环介绍（后附深度解析）",
+            "data": {"root": {"type": "card", "title": "测试", "body": "正文"}},
+        }],
+    }
+    hyg_lint = lint_deck(bad_copy_spec)
+    assert hyg_lint.ok is True
+    msgs = " | ".join(i.message for i in hyg_lint.issues)
+    assert "【...】" in msgs and "meta-commentary" in msgs
+    print("[PASS] 11. Brand Pack style_guide.md auto-load & copy-hygiene linter warnings verified")
+
 
 if __name__ == "__main__":
     test_zero_leak_open_source_audit()
     test_all_capabilities()
-    print("\nALL 10 UNIFIED STUDIO E2E & ZERO-LEAK IP CHECKS PASSED!")
+    print("\nALL 11 UNIFIED STUDIO E2E & ZERO-LEAK IP CHECKS PASSED!")

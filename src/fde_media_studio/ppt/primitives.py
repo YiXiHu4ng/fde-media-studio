@@ -563,7 +563,7 @@ def add_flow_arrow(slide, x: float, y: float, w: float, h: float, color_hex: str
 
 
 def add_horizontal_bracket(slide, x: float, y: float, w: float, h: float, color_hex: str, pointing: str = "up") -> None:
-    """Draw a clean vector horizontal curly/square bracket (used in Weiqiao S07 & S09) via native lines."""
+    """Draw a clean vector horizontal square bracket via native lines."""
     # Top/bottom horizontal span with end ticks + center tip
     lw = 1.6
     mid = x + w / 2
@@ -585,6 +585,40 @@ def add_horizontal_bracket(slide, x: float, y: float, w: float, h: float, color_
     add_card(slide, mid - 0.011, cy, 0.022, abs(tip_y - bar_y), bg=color_hex, shape_type=MSO_SHAPE.RECTANGLE)
 
 
+def _master_or_layout_has_chrome(slide) -> Tuple[bool, bool]:
+    """Detect if the inherited slide master/layout already carries a top-right logo or bottom copyright footer.
+
+    Prevents duplicate logos or overlapping copyright footers when splicing new slides onto an existing template.
+    """
+    has_logo = False
+    has_copyright = False
+    containers = []
+    try:
+        if getattr(slide, "slide_layout", None) is not None:
+            containers.append(slide.slide_layout)
+        if getattr(slide, "slide_master", None) is not None:
+            containers.append(slide.slide_master)
+    except Exception:
+        return False, False
+
+    for container in containers:
+        for sh in getattr(container, "shapes", []):
+            try:
+                left_in = sh.left / 914400.0
+                top_in = sh.top / 914400.0
+                # Top-right brand logo picture on master/layout
+                if int(sh.shape_type) == 13 and left_in >= 8.0 and top_in <= 1.2:
+                    has_logo = True
+                # Bottom copyright text on master/layout
+                if sh.has_text_frame and top_in >= 6.4:
+                    txt = sh.text_frame.text.lower()
+                    if "©" in txt or "copyright" in txt or "rights reserved" in txt:
+                        has_copyright = True
+            except Exception:
+                continue
+    return has_logo, has_copyright
+
+
 def add_slide_chrome(
     slide,
     slide_spec: dict,
@@ -593,19 +627,24 @@ def add_slide_chrome(
     copyright_text: Optional[str] = None,
     show_page_number: bool = True,
     logo_file: Optional[Path] = None,
+    show_copyright: Optional[bool] = None,
+    show_logo: Optional[bool] = None,
 ) -> Tuple[float, float, float, float]:
-    """Render official header, DP logo, brand bar, optional top lead & bottom takeaway ribbons.
+    """Render header, brand logo, accent bar, optional top lead & bottom takeaway ribbons.
 
+    Automatically skips drawing duplicate top-right logo or bottom copyright footer when the
+    inherited slide master/layout already provides them (unless explicitly overridden).
     Returns the safe body box (bx, by, bw, bh) for the layout renderer.
     """
     sid = slide_spec["id"]
+    master_has_logo, master_has_copyright = _master_or_layout_has_chrome(slide)
     # Background
     bg_sh = slide.background
     fill = bg_sh.fill
     fill.solid()
     fill.fore_color.rgb = rgb(theme.canvas_bg)
 
-    # 1. Main Title (matches FDE slideLayout12 geometry: x=0.37, y=0.22, w=9.8, h=0.48)
+    # 1. Main Title
     add_text_box(
         slide, 0.37, 0.20, 9.85, 0.48,
         slide_spec["title"], theme,
@@ -614,10 +653,11 @@ def add_slide_chrome(
         slot_id=f"{sid}:title", min_pt=16.0,
     )
 
-    # 2. Official DP Technology Logo top-right
+    # 2. Brand Logo top-right (auto-skip if master/layout already provides one)
+    draw_logo = (not master_has_logo) if show_logo is None else bool(show_logo)
     lp = logo_file
-    if lp and lp.exists():
-        # Preserve 2178:214 aspect ratio (~10.17:1)
+    if draw_logo and lp and lp.exists():
+        # Preserve wide wordmark aspect ratio (~10.17:1)
         slide.shapes.add_picture(str(lp), Inches(10.58), Inches(0.32), Inches(2.38), Inches(0.234))
 
     # 3. Top brand accent bar
@@ -630,7 +670,7 @@ def add_slide_chrome(
     body_top = 0.90
     body_bottom = 7.02
 
-    # 4. Optional top lead ribbon (Weiqiao signature)
+    # 4. Optional top lead ribbon
     lead = slide_spec.get("lead", "").strip()
     if lead and theme.show_ribbons:
         rib_h = 0.44
@@ -647,7 +687,7 @@ def add_slide_chrome(
         )
         body_top += rib_h + 0.14
 
-    # 5. Optional bottom takeaway ribbon (Weiqiao signature: → | summary)
+    # 5. Optional bottom takeaway ribbon (→ | summary)
     takeaway = slide_spec.get("takeaway", "").strip()
     if takeaway and theme.show_ribbons:
         tak_h = 0.44
@@ -665,13 +705,16 @@ def add_slide_chrome(
         )
         body_bottom = tak_y - 0.12
 
-    # 6. Footer copyright & page number
-    add_text_box(
-        slide, 0.37, 7.15, 5.0, 0.24,
-        copyright_text or theme.copyright_text, theme,
-        size_pt=8.0, color_hex=theme.muted_text, bold=False,
-        margin_lr_in=0.0, margin_tb_in=0.0, auto_fit=False,
-    )
+    # 6. Footer copyright & page number (auto-skip duplicate copyright when master already has one)
+    draw_copyright = (not master_has_copyright) if show_copyright is None else bool(show_copyright)
+    resolved_cr = (copyright_text or theme.copyright_text or "").strip()
+    if draw_copyright and resolved_cr:
+        add_text_box(
+            slide, 0.37, 7.15, 5.0, 0.24,
+            resolved_cr, theme,
+            size_pt=8.0, color_hex=theme.muted_text, bold=False,
+            margin_lr_in=0.0, margin_tb_in=0.0, auto_fit=False,
+        )
     if show_page_number:
         add_text_box(
             slide, 12.30, 7.13, 0.67, 0.26,

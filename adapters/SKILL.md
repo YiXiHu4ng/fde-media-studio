@@ -17,7 +17,20 @@ description: Unified presentation and 4K video production skill generating nativ
    - Call `fms_init_brand_from_pptx(reference_pptx=..., output_dir=..., bind=True)` to automatically extract their logo, copyright footer, color palette, and dominant font into a Brand Pack and bind it immediately.
 4. **If the user already has a style/brand folder**:
    - Call `fms_set_style_dir(style_dir=...)` (or read from `FMS_STYLE_DIR`).
+   - **Always obey `active_brand_pack.style_guide_excerpt` / `style_guide.md`** if present in the bound Brand Pack — it encodes the user/team's house narrative arc, terminology, and aesthetic preferences.
 5. **Confirm a brief slide-by-slide outline** after Grill answers before compiling!
+
+## 1.5 Executive Narrative, Visual Cadence & Copy Hygiene
+
+- **Enterprise Solution Arc (`enterprise_industrial` + `solution`)**:
+  - Open with a **Strategy-First Visual Opener** before jumping into pain points/tables.
+  - Pair abstract architecture with concrete **Before → After evidence** (e.g., document/data parsing proof) and **Enterprise Readiness** slides (User Workbench UI mockup + Role/Permission RBAC governance) alongside domain models and closed-loop value.
+  - **Depth Calibration**: For executive `solution` proposals, frame AI/optimization at the **business capability & workflow level**; reserve heavy algorithm formulas/benchmarks for `alignment` technical reviews or appendix slides.
+- **Visual Cadence Alternation**: Avoid 5+ consecutive dense text-card slides; alternate structured `L00_COMPOSE` Bento cards/tables with Visual Anchor slides (concept hero visual, parsing proof, UI mockup, persona/RBAC diagram).
+- **Copy Hygiene**:
+  - Avoid bracketed title prefixes like `【场景落地】...` — use clean `主模块：核心价值` or direct headlines.
+  - Avoid meta-commentary parentheticals (`（总领）`, `（后附...）`, `（见下页）`) in titles or lead ribbons.
+  - Use one unified top-level platform name across the deck instead of fragmenting sub-tool names.
 
 ## 1. Confirm Delivery Target & Visual Theme
 

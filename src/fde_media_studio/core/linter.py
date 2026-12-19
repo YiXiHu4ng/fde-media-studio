@@ -89,10 +89,18 @@ def lint_deck(spec: Dict[str, Any], forbidden_terms: Optional[List[str]] = None)
         if sid in seen:
             issues.append(LintIssue("error", sid, "id", f"Duplicate slide id '{sid}'."))
         seen.add(sid)
-        if cjk_len(slide.get("title", "")) > 38:
+        title_txt = slide.get("title", "")
+        lead_txt = slide.get("lead", "")
+        if cjk_len(title_txt) > 38:
             issues.append(LintIssue("warning", sid, "title", "Title may wrap past 1 line."))
-        if slide.get("lead") and cjk_len(slide["lead"]) > 72:
+        if re.match(r"^\s*【[^】]+】", title_txt):
+            issues.append(LintIssue("warning", sid, "title", "Avoid bracketed prefix '【...】' in slide title; prefer clean '模块名：核心价值' or direct headline."))
+        if re.search(r"[（(]\s*(总领|后附|见下页|详见后页|详见下页)[^）)]*[）)]", title_txt):
+            issues.append(LintIssue("warning", sid, "title", "Avoid meta-commentary parentheticals like '（总领）' or '（后附...）' in slide title."))
+        if lead_txt and cjk_len(lead_txt) > 72:
             issues.append(LintIssue("warning", sid, "lead", "Lead ribbon may wrap to 2 lines."))
+        if lead_txt and re.search(r"[（(]\s*(总领|后附|见下页|详见后页|详见下页)[^）)]*[）)]", lead_txt):
+            issues.append(LintIssue("warning", sid, "lead", "Avoid meta-commentary parentheticals like '（后附...）' in lead ribbon."))
         if slide.get("takeaway") and cjk_len(slide["takeaway"]) > 64:
             issues.append(LintIssue("warning", sid, "takeaway", "Takeaway ribbon may wrap."))
         if slide.get("layout") == "L00_COMPOSE":

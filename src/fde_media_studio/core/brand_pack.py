@@ -68,6 +68,8 @@ class BrandContext:
     photos_dir: Optional[Path] = None
     references_dir: Optional[Path] = None
     forbidden_terms: List[str] = field(default_factory=list)
+    style_guide_path: Optional[Path] = None
+    style_guide_text: str = ""
 
     def available_themes(self) -> Dict[str, ThemePreset]:
         merged = dict(BUILTIN_THEMES)
@@ -108,7 +110,7 @@ class BrandContext:
         return sorted(str(f) for f in self.references_dir.iterdir() if f.is_file() and f.suffix.lower() in exts)
 
     def summary(self) -> Dict[str, Any]:
-        return {
+        info: Dict[str, Any] = {
             "style_dir": str(self.style_dir) if self.style_dir else None,
             "brand_name": self.brand_name,
             "logo_path": str(self.logo_path) if self.logo_path else None,
@@ -118,6 +120,10 @@ class BrandContext:
             "builtin_themes": sorted(BUILTIN_THEMES.keys()),
             "references": self.list_references(),
         }
+        if self.style_guide_path:
+            info["style_guide_path"] = str(self.style_guide_path)
+            info["style_guide_excerpt"] = self.style_guide_text[:4000]
+        return info
 
 
 def resolve_style_dir(explicit_dir: Optional[str] = None) -> Optional[Path]:
@@ -150,8 +156,21 @@ def load_brand_context(explicit_style_dir: Optional[str] = None, meta_override: 
                     lp_path = Path(lp) if Path(lp).is_absolute() else (sdir / lp)
                     if lp_path.exists():
                         ctx.logo_path = lp_path.resolve()
+                sg = bdata.get("style_guide")
+                if sg:
+                    sg_path = Path(sg) if Path(sg).is_absolute() else (sdir / sg)
+                    if sg_path.exists():
+                        ctx.style_guide_path = sg_path.resolve()
+                        ctx.style_guide_text = sg_path.read_text(encoding="utf-8", errors="ignore").strip()
             except Exception:
                 pass
+
+        # Auto-discover <style_dir>/style_guide.md if not explicitly set in brand.json
+        if ctx.style_guide_path is None:
+            default_sg = sdir / "style_guide.md"
+            if default_sg.exists():
+                ctx.style_guide_path = default_sg.resolve()
+                ctx.style_guide_text = default_sg.read_text(encoding="utf-8", errors="ignore").strip()
 
         # Load custom themes from <style_dir>/themes/*.json
         tdir = sdir / "themes"
