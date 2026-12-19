@@ -210,15 +210,15 @@ def test_all_capabilities():
             "id": "s_hygiene",
             "layout": "L00_COMPOSE",
             "title": "【场景落地】测试平台能力（总领）",
-            "lead": "业务闭环介绍（后附深度解析）",
-            "data": {"root": {"type": "card", "title": "测试", "body": "正文"}},
+            "lead": "全程 60 分钟，共 30 页（后附深度解析）",
+            "data": {"root": {"type": "card", "title": "课程时间安排", "body": "P01–P04 讲授重点"}},
         }],
     }
     hyg_lint = lint_deck(bad_copy_spec)
     assert hyg_lint.ok is True
     msgs = " | ".join(i.message for i in hyg_lint.issues)
-    assert "【...】" in msgs and "meta-commentary" in msgs
-    print("[PASS] 11. Brand Pack style_guide.md auto-load & copy-hygiene linter warnings verified")
+    assert "【...】" in msgs and "meta-commentary" in msgs and "Presenter/outline meta leaked" in msgs
+    print("[PASS] 11. Brand Pack style_guide.md auto-load, copy-hygiene & presenter-meta leak linter verified")
 
 
 if __name__ == "__main__":

@@ -70,6 +70,10 @@ class BrandContext:
     forbidden_terms: List[str] = field(default_factory=list)
     style_guide_path: Optional[Path] = None
     style_guide_text: str = ""
+    cover_bg_hex: str = ""
+    cover_art_path: Optional[Path] = None
+    cover_logo_path: Optional[Path] = None
+    cover_text_color: str = ""
 
     def available_themes(self) -> Dict[str, ThemePreset]:
         merged = dict(BUILTIN_THEMES)
@@ -162,6 +166,16 @@ def load_brand_context(explicit_style_dir: Optional[str] = None, meta_override: 
                     if sg_path.exists():
                         ctx.style_guide_path = sg_path.resolve()
                         ctx.style_guide_text = sg_path.read_text(encoding="utf-8", errors="ignore").strip()
+                if bdata.get("cover_bg_hex"):
+                    ctx.cover_bg_hex = str(bdata["cover_bg_hex"]).lstrip("#").upper()
+                if bdata.get("cover_text_color"):
+                    ctx.cover_text_color = str(bdata["cover_text_color"]).lstrip("#").upper()
+                for attr, key in (("cover_art_path", "cover_art_path"), ("cover_logo_path", "cover_logo_path")):
+                    val = bdata.get(key)
+                    if val:
+                        vp = Path(val) if Path(val).is_absolute() else (sdir / val)
+                        if vp.exists():
+                            setattr(ctx, attr, vp.resolve())
             except Exception:
                 pass
 

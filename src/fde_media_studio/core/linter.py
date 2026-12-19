@@ -44,6 +44,26 @@ def cjk_len(text: str) -> float:
     return total
 
 
+_PRESENTER_META_PATTERNS = [
+    (re.compile(r"(全程\s*\d+\s*分钟|课程时间安排|时段\s*[（(]?\s*分\s*[）)]?|[（(]\s*\d+\s*分钟\s*[）)]|^\s*\d{2}\s*[–—-]\s*\d{2}\s*$|\b\d+\s*min\b|约\s*\d+\s*[s秒])", re.IGNORECASE),
+     "speaker duration / time-allocation note"),
+    (re.compile(r"(共\s*\d+\s*页|\bP\d{2}\s*[–—-]\s*P\d{2}\b|^\s*P\d{2}\s*$|第\s*\d+\s*[–—-]\s*\d+\s*页)"),
+     "internal slide count / outline page range"),
+    (re.compile(r"(教学重点|讲授重点|本页讲|讲师备注|演练时长|控时要求)"),
+     "presenter/author outline instruction"),
+]
+
+
+def _check_presenter_meta(text: str, slide_id: str, path: str, issues: List[LintIssue]) -> None:
+    for pat, label in _PRESENTER_META_PATTERNS:
+        m = pat.search(text)
+        if m:
+            issues.append(LintIssue(
+                "warning", slide_id, path,
+                f"Presenter/outline meta leaked into audience-facing slide ({label}: '{m.group(0)}'); strip speaker timing, page ranges, or outline notes.",
+            ))
+
+
 def _walk(obj: Any, slide_id: str, path: str, issues: List[LintIssue], audience: str, forbidden: List[str]) -> None:
     if isinstance(obj, dict):
         for k, v in obj.items():
@@ -66,6 +86,7 @@ def _walk(obj: Any, slide_id: str, path: str, issues: List[LintIssue], audience:
                 issues.append(LintIssue("error", slide_id, path, f"Forbidden term '{term}' detected by Brand Pack redline."))
         if re.search(r"R[²2]\s*[=>≈]\s*0\.\d+", obj):
             issues.append(LintIssue("warning", slide_id, path, "Contains precision metric (R²); ensure it is verified."))
+        _check_presenter_meta(obj, slide_id, path, issues)
 
 
 def lint_deck(spec: Dict[str, Any], forbidden_terms: Optional[List[str]] = None) -> LintReport:
@@ -101,6 +122,11 @@ def lint_deck(spec: Dict[str, Any], forbidden_terms: Optional[List[str]] = None)
             issues.append(LintIssue("warning", sid, "lead", "Lead ribbon may wrap to 2 lines."))
         if lead_txt and re.search(r"[（(]\s*(总领|后附|见下页|详见后页|详见下页)[^）)]*[）)]", lead_txt):
             issues.append(LintIssue("warning", sid, "lead", "Avoid meta-commentary parentheticals like '（后附...）' in lead ribbon."))
+        _check_presenter_meta(title_txt, sid, "title", issues)
+        if lead_txt:
+            _check_presenter_meta(lead_txt, sid, "lead", issues)
+        if slide.get("takeaway"):
+            _check_presenter_meta(slide["takeaway"], sid, "takeaway", issues)
         if slide.get("takeaway") and cjk_len(slide["takeaway"]) > 64:
             issues.append(LintIssue("warning", sid, "takeaway", "Takeaway ribbon may wrap."))
         if slide.get("layout") == "L00_COMPOSE":

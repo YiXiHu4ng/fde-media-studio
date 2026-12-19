@@ -919,6 +919,61 @@ def _body_l08(data: Dict[str, Any], theme: ThemePreset, base_dir: Optional[Path]
 
 def _body_l01_cover(spec: Dict[str, Any], theme: ThemePreset, base_dir: Optional[Path]) -> str:
     data = spec.get("data", {})
+
+    # Optional Brand Pack Official Cover mode (1:1 visual parity with native PPTX cover)
+    if (
+        _ACTIVE_BRAND
+        and _ACTIVE_BRAND.cover_bg_hex
+        and _ACTIVE_BRAND.cover_art_path
+        and _ACTIVE_BRAND.cover_art_path.exists()
+        and not data.get("use_default_cover")
+    ):
+        bg_hex = _ACTIVE_BRAND.cover_bg_hex
+        fg_hex = _ACTIVE_BRAND.cover_text_color or "FFFFFF"
+        art_uri = img_data_uri(_ACTIVE_BRAND.cover_art_path)
+        clogo_uri = img_data_uri(_ACTIVE_BRAND.cover_logo_path or _ACTIVE_BRAND.logo_path)
+        logo_html = (
+            f'<img src="{clogo_uri}" style="position:absolute;left:66px;top:52px;width:320px;height:45px;object-fit:contain;object-position:left center;z-index:4;"/>'
+            if clogo_uri else ""
+        )
+        art_html = (
+            f'<img src="{art_uri}" style="position:absolute;right:0;top:0;width:1068px;height:1080px;object-fit:cover;object-position:right center;z-index:1;"/>'
+            if art_uri else ""
+        )
+        kicker_html = (
+            f'<div style="font-size:34px;font-weight:400;color:#{fg_hex};opacity:0.95;margin-bottom:26px;letter-spacing:0.3px;">{esc(data["kicker"])}</div>'
+            if data.get("kicker") else ""
+        )
+        meta_lines = [x for x in [data.get("subtitle"), data.get("client"), data.get("presenter"), data.get("date")] if x]
+        meta_block = (
+            '<div style="margin-top:46px;display:flex;flex-direction:column;gap:14px;">'
+            + "".join(
+                f'<div style="font-size:26px;font-weight:400;color:#{fg_hex};opacity:0.92;line-height:1.45;">{esc(line)}</div>'
+                for line in meta_lines
+            )
+            + "</div>"
+            if meta_lines else ""
+        )
+        return f"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<title>{esc(spec["title"])}</title>
+<style>{base_css(theme)}</style>
+</head>
+<body>
+<div style="position:relative;width:1920px;height:1080px;overflow:hidden;background:#{bg_hex};">
+  {art_html}
+  {logo_html}
+  <div style="position:absolute;left:84px;top:234px;width:1280px;z-index:3;display:flex;flex-direction:column;">
+    {kicker_html}
+    <h1 style="font-size:62px;font-weight:750;color:#{fg_hex};line-height:1.22;letter-spacing:-0.5px;">{esc(spec["title"])}</h1>
+    {meta_block}
+  </div>
+</div>
+</body>
+</html>"""
+
     logo_uri = img_data_uri(_ACTIVE_BRAND.logo_path if _ACTIVE_BRAND else None)
     logo_filter = "filter:brightness(0) invert(1) opacity(0.92);" if theme.mode == "dark" else ""
     logo_tag = f'<img src="{logo_uri}" style="height:44px;width:auto;object-fit:contain;{logo_filter}"/>' if logo_uri else ""

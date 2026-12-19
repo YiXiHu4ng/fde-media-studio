@@ -52,7 +52,52 @@ def _add_chart_image(slide, chart_spec: Dict[str, Any], x: float, y: float, w: f
 def render_l01_cover(slide, spec: Dict[str, Any], box: Tuple[float, float, float, float], theme: ThemePreset, base_dir: Optional[Path]) -> None:
     sid = spec["id"]
     data = spec.get("data", {})
-    # Clean modern cover with subtle geometric accent blocks on right
+
+    # Optional Brand Pack Official Cover mode (configured in external brand.json)
+    cover_bg = getattr(theme, "_cover_bg_hex", "")
+    cover_art = getattr(theme, "_cover_art_file", None)
+    cover_logo = getattr(theme, "_cover_logo_file", None) or getattr(theme, "_logo_file", None)
+    cover_fg = getattr(theme, "_cover_text_color", "") or "FFFFFF"
+
+    if cover_bg and cover_art and Path(cover_art).exists() and not data.get("use_default_cover"):
+        bg = slide.background
+        bg.fill.solid()
+        bg.fill.fore_color.rgb = rgb(cover_bg)
+
+        # Right-side official Brand Pack hero artwork
+        slide.shapes.add_picture(str(cover_art), Inches(5.93), Inches(0.36), Inches(7.41), Inches(7.11))
+
+        # Top-left brand cover wordmark
+        if cover_logo and Path(cover_logo).exists():
+            slide.shapes.add_picture(str(cover_logo), Inches(0.46), Inches(0.36), Inches(2.22), Inches(0.31))
+
+        # Left-side official typography block
+        if data.get("kicker"):
+            add_text_box(
+                slide, 0.59, 1.62, 8.16, 0.62, data["kicker"], theme,
+                size_pt=24.0, color_hex=cover_fg, bold=False,
+                valign=MSO_ANCHOR.MIDDLE, margin_lr_in=0.0, margin_tb_in=0.0,
+                slot_id=f"{sid}:kicker", min_pt=18.0,
+            )
+
+        add_text_box(
+            slide, 0.58, 2.38, 8.95, 1.38, spec["title"], theme,
+            size_pt=40.0, color_hex=cover_fg, bold=True,
+            valign=MSO_ANCHOR.MIDDLE, margin_lr_in=0.0, margin_tb_in=0.0,
+            slot_id=f"{sid}:title", min_pt=28.0,
+        )
+
+        meta_lines = [x for x in [data.get("subtitle"), data.get("client"), data.get("presenter"), data.get("date")] if x]
+        if meta_lines:
+            add_text_box(
+                slide, 0.58, 4.02, 6.20, 2.10, "\n".join(meta_lines), theme,
+                size_pt=18.0, color_hex=cover_fg, bold=False,
+                valign=MSO_ANCHOR.TOP, margin_lr_in=0.0, margin_tb_in=0.0,
+                line_spacing=1.42, slot_id=f"{sid}:meta_line", min_pt=13.0,
+            )
+        return
+
+    # Default clean modern cover with subtle geometric accent blocks on right
     bg = slide.background
     bg.fill.solid()
     bg.fill.fore_color.rgb = rgb(theme.canvas_bg)

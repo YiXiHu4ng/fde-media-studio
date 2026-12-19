@@ -33,8 +33,13 @@ def compile_single_slide_to_prs(
 
     theme_name = slide_spec.get("theme_override") or meta.get("theme") or bctx.default_theme
     theme = bctx.resolve_theme(theme_name)
-    # Attach resolved logo path dynamically for cover layout without mutating dataclass fields
-    object.__setattr__(theme, "_logo_file", bctx.logo_path) if hasattr(theme, "__dict__") else None
+    # Attach resolved brand cover/logo assets dynamically for cover layout without mutating dataclass fields
+    if hasattr(theme, "__dict__"):
+        object.__setattr__(theme, "_logo_file", bctx.logo_path)
+        object.__setattr__(theme, "_cover_bg_hex", bctx.cover_bg_hex)
+        object.__setattr__(theme, "_cover_art_file", bctx.cover_art_path)
+        object.__setattr__(theme, "_cover_logo_file", bctx.cover_logo_path)
+        object.__setattr__(theme, "_cover_text_color", bctx.cover_text_color)
 
     if slide_spec["layout"] == "L01_COVER":
         box = (0.0, 0.0, 13.333, 7.5)
