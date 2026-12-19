@@ -41,10 +41,14 @@ def parse_page_ranges(expr: Optional[str], max_page: int) -> List[int]:
 
 
 def _get_blank_layout(prs: Presentation):
-    for layout in prs.slide_layouts:
-        if layout.name.lower() in ("blank", "空白"):
-            return layout
-    return prs.slide_layouts[-1]
+    for master in prs.slide_masters:
+        for layout in master.slide_layouts:
+            if layout.name.lower() in ("blank", "空白"):
+                return layout
+    for master in prs.slide_masters:
+        if len(master.slide_layouts) > 0:
+            return master.slide_layouts[len(master.slide_layouts) - 1]
+    return prs.slide_layouts[0]
 
 
 def _import_generated_slide(src_slide, dst_prs: Presentation) -> None:

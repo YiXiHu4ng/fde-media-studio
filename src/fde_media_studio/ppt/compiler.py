@@ -13,10 +13,11 @@ from fde_media_studio.ppt.primitives import add_slide_chrome
 
 
 def _get_blank_layout(prs: Presentation):
-    for layout in prs.slide_layouts:
-        if layout.name.lower() in ("blank", "空白"):
-            return layout
-    return prs.slide_layouts[-1]
+    for master in prs.slide_masters:
+        for layout in master.slide_layouts:
+            if layout.name.lower() in ("blank", "空白"):
+                return layout
+    return prs.slide_layouts[len(prs.slide_layouts) - 1]
 
 
 def compile_single_slide_to_prs(
